@@ -1,0 +1,26 @@
+# Dados da coorte e saídas com números: nunca versionar
+data/
+outputs/
+*.parquet
+*.csv
+*.feather
+
+# Python / uv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.uv/
+
+# IDEs e sistema operacional
+.vscode/
+.idea/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs e temporários
+*.log
+tmp/
+temp/

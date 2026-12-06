@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "Se usar este projeto, cite-o como abaixo."
+title: "CardioNexus: evidência de mundo real em doença isquêmica do coração no SUS (2022–2025)"
+type: software
+authors:
+  - family-names: Cruz
+    given-names: Romulo
+repository-code: "https://github.com/romulorcruz/CardioNexus"
+url: "https://romulorcruz.github.io/CardioNexus/"
+license: MIT
+date-released: 2026-12-07
+keywords:
+  - real-world evidence
+  - SUS
+  - doença isquêmica do coração
+  - DATASUS
+  - Nexus
+references:
+  - type: article
+    title: "Nexus: A Deterministic Linkage Framework for Constructing Longitudinal Real-World Data in Brazil's Public Health System"
+    authors:
+      - family-names: Oliveira
+        given-names: J. C. B.
+      - family-names: Sarmento
+        given-names: T. T. R.
+      - family-names: Rocha
+        given-names: D. M. U. P.
+    journal: "Pharmacoepidemiology and Drug Safety"
+    year: 2026
+    volume: 35
+    issue: 6
+    doi: "10.1002/pds.70391"

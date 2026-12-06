@@ -1,0 +1,63 @@
+# CardioNexus - estilo Matplotlib (aplicar por ULTIMO, sobre SciencePlots):
+#   plt.style.use(["science", "no-latex", "design/cardionexus.mplstyle"])
+# Valores espelham design/tokens.json (modo claro).
+
+font.family        : sans-serif
+font.sans-serif    : Inter, Segoe UI, Arial, DejaVu Sans
+font.size          : 7.5
+axes.titlesize     : 9
+axes.titleweight   : semibold
+axes.titlelocation : left
+axes.titlepad      : 8
+axes.labelsize     : 8
+axes.labelcolor    : 4F6275
+xtick.labelsize    : 7
+ytick.labelsize    : 7
+legend.fontsize    : 7
+legend.frameon     : False
+
+text.color         : 0C2D52
+axes.edgecolor     : C9D3DC
+axes.linewidth     : 0.6
+axes.spines.top    : False
+axes.spines.right  : False
+axes.facecolor     : FFFFFF
+figure.facecolor   : FFFFFF
+savefig.facecolor  : FFFFFF
+
+axes.grid          : True
+axes.grid.axis     : y
+grid.color         : E9EEF3
+grid.linewidth     : 0.6
+grid.linestyle     : -
+axes.axisbelow     : True
+
+xtick.color        : 7A8A99
+ytick.color        : 7A8A99
+xtick.direction    : out
+ytick.direction    : out
+xtick.top          : False
+ytick.right        : False
+xtick.minor.visible: False
+ytick.minor.visible: False
+xtick.major.size   : 2.5
+ytick.major.size   : 0
+
+axes.prop_cycle    : cycler(color=["2F5D9E", "CF1F4A", "00959F", "E39B1B", "7A5BC7", "5E9E2F"])
+lines.linewidth    : 1.6
+lines.markersize   : 4.5
+lines.solid_capstyle : round
+patch.linewidth    : 0
+hatch.color        : 9AA8B6
+hatch.linewidth    : 0.6
+errorbar.capsize   : 0
+
+figure.figsize     : 3.35, 2.4
+figure.dpi         : 150
+savefig.dpi        : 300
+savefig.bbox       : tight
+savefig.pad_inches : 0.03
+pdf.fonttype       : 42
+ps.fonttype        : 42
+svg.fonttype       : path
+axes.formatter.use_locale : False
