@@ -154,18 +154,24 @@ def _ticks_log(vmin: float, vmax: float) -> tuple[list, list]:
 def linha_ano(df, cfg, T):
     cores = _cores(T)
     fig = go.Figure(layout=_base(T, cfg))
+    alpha_2025 = T["special"]["incompleto_2025"]["alpha"]
     for sub, g in df.groupby("valor_2"):
         g = g.sort_values("valor_1")
         c = cores.get(sub, T["categorical"]["light"][0])
         hov = [_hover(r) for _, r in g.iterrows()]
         anos, y = g["valor_1"].tolist(), g["estimativa"].tolist()
-        fig.add_scatter(x=anos[:-1], y=y[:-1], mode="lines+markers", name=sub, line=dict(color=c, width=2.4),
-                        marker=dict(size=8), hovertext=hov[:-1], hoverinfo="text", legendgroup=sub)
+        n_sol = len(anos) - 1
+        m_cores = ["#FFFFFF"] * max(n_sol - 1, 0) + ([c] if n_sol >= 1 else [])
+        m_sizes = [9] * max(n_sol - 1, 0) + ([11] if n_sol >= 1 else [])
+        fig.add_scatter(x=anos[:-1], y=y[:-1], mode="lines+markers", name=sub, line=dict(color=c, width=2.5),
+                        marker=dict(size=m_sizes, color=m_cores, line=dict(color=c, width=2.5)),
+                        hovertext=hov[:-1], hoverinfo="text", legendgroup=sub)
         fig.add_scatter(x=anos[-2:], y=y[-2:], mode="lines+markers", name=sub, showlegend=False,
-                        line=dict(color=c, width=2.4, dash="dash"), opacity=0.5, marker=dict(size=8),
+                        line=dict(color=c, width=2.5, dash="dash"), opacity=alpha_2025,
+                        marker=dict(size=9, color="#FFFFFF", line=dict(color=c, width=2.5)),
                         hovertext=hov[-2:], hoverinfo="text", legendgroup=sub)
         fig.add_annotation(x=anos[-1], y=y[-1], text=f" {sub}", showarrow=False, xanchor="left",
-                           font=dict(size=11, color=T["text"]["light"]["secondary"]))
+                           font=dict(size=11, color=c))
     anos_all = sorted(df["valor_1"].unique().tolist())
     fig.update_xaxes(tickvals=anos_all, ticktext=[str(a) for a in anos_all[:-1]] + [f"{anos_all[-1]} (parcial)"],
                      range=[min(anos_all) - 0.2, max(anos_all) + 0.6])
@@ -189,20 +195,35 @@ def pontos_ic(df, cfg, T):
         cats = _ordenar(d["valor_1"].unique().tolist(), e1, dict(zip(base_ser["valor_1"], base_ser["estimativa"])))
         pos = {c: i for i, c in enumerate(cats)}
         k = 0
+        tot_row = d[d["valor_1"] == "Total"]
+        iso_val = float(tot_row["estimativa"].iloc[0]) if not tot_row.empty and not tot_row["suprimido"].iloc[0] else None
         for j, s in enumerate(series):
             g = d if s is None else d[d["valor_2"] == s]
             off = (j - (len(series) - 1) / 2) * 0.24
             y = [pos[c] + off for c in g["valor_1"]]
             est = g["estimativa"].to_numpy(float)
-            cor = cores.get(s, T["categorical"]["light"][2]) if s else T["categorical"]["light"][2]
             vazado = s in ("Bruta", "Sensibilidade")
+            if vazado:
+                cor = T["special"]["contexto"]["no"]
+            elif "letalidade" in str(m):
+                cor = T["roles"]["paciente"]["color"]
+            else:
+                cor = cores.get(s, T["categorical"]["light"][2]) if s else T["categorical"]["light"][2]
+            hov_txt = []
+            for _, r in g.iterrows():
+                ht = _hover(r)
+                if iso_val is not None and not r["suprimido"] and r["tipo"] == "proporcao" and r["valor_1"] != "Total":
+                    delta_pp = (float(r["estimativa"]) - iso_val) * 100
+                    sinal = "+" if delta_pp >= 0 else ""
+                    ht += f"<br>isoelétrica: {sinal}{delta_pp:.2f} p.p.".replace(".", ",")
+                hov_txt.append(ht)
             fig.add_scatter(
                 x=est, y=y, mode="markers", name=LEGENDA.get(s, str(s)) if s else ROT_METRICA.get(m, m),
                 showlegend=bool(s) and m == metricas[0],
-                marker=dict(size=10, color="#FFFFFF" if vazado else cor, line=dict(color=cor, width=2)),
+                marker=dict(size=9 if vazado else 11, color="#FFFFFF" if vazado else cor, line=dict(color=cor, width=2.5)),
                 error_x=dict(type="data", symmetric=False, array=(g["ic_sup"] - g["estimativa"]).to_numpy(float),
-                             arrayminus=(g["estimativa"] - g["ic_inf"]).to_numpy(float), color=cor, thickness=2, width=0),
-                hovertext=[_hover(r) for _, r in g.iterrows()], hoverinfo="text", visible=(m == metricas[0]))
+                             arrayminus=(g["estimativa"] - g["ic_inf"]).to_numpy(float), color=cor, thickness=2 if vazado else 2.5, width=0),
+                hovertext=hov_txt, hoverinfo="text", visible=(m == metricas[0]))
             k += 1
             sup = g[g["suprimido"]]
             if len(sup):

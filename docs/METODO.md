@@ -28,6 +28,7 @@ Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
 **Internação isquêmica:** AIH com `grupo_cardiometabolico = 'I20-I25'` (ou seja, `cidpri` em I20–I25). Subtipos: **aguda** `I20–I24`; **crônica** `I25`.
 
 **Códigos:**
+
 | Item | Códigos |
 |---|---|
 | `ANGIO` (angioplastia coronariana, `sp_procrea`) | `0406030014`, `0406030022`, `0406030030`, `0406030049` (primária), `0406030065`, `0406030073` |
