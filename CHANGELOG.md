@@ -1,0 +1,49 @@
+# Changelog
+
+Mudanças relevantes do CardioNexus, da mais recente para a mais antiga. Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/); versões em [SemVer](https://semver.org/lang/pt-BR/).
+
+Cada versão tem uma tag de mesmo nome no repositório. O rodapé do dashboard publicado mostra a versão que está no ar. Os commits de sincronização (`sync: …`) trazem a linha `Lab-Commit:`, que aponta para o commit de origem no repositório de trabalho.
+
+## [1.0.0-rc.1] — 07/12/2026
+
+Candidata à versão de submissão (Entregas A e B do Study-a-thon RWE Brasil 2026).
+
+### Adicionado
+- **Pôster A0** (`src/poster/`, `poster/`): gerado sobre o template do evento. Os textos ficam em `conteudo.json`, os números citados em `fatos.json` e os gráficos nativos em `figuras.json`; tudo é lido das tabelas agregadas, sem números digitados à mão. Um validador confere cada valor contra a tabela de origem.
+- **Dashboard, Ato 1 em dois gráficos:** funil de **internações** separado do funil de **pessoas**. São dois totais com unidades diferentes.
+- **Dashboard, método na própria leitura:** linha "Pergunta do estudo", faixa de achados principais, chaves de leitura e legenda em todos os gráficos.
+- **Versão no rodapé** do dashboard e das páginas do site (arquivo `VERSION`).
+- `CHANGELOG.md` e tags de versão.
+
+### Alterado
+- **Título:** *Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)*.
+- **Nomes no lugar de códigos CID** em todos os textos e gráficos: "Angina e infarto" (I20–I24) e "Isquêmica crônica" (I25). A coorte passa a ser descrita como "adultos com doença isquêmica do coração (CID-10: I20–I25)".
+- **Site:** narrativa, método e dados reescritos para o leitor externo.
+- **Publicação:** o GitHub Pages passa a ser publicado só a partir deste repositório.
+
+### Corrigido
+- **Dashboard, revisão externa:**
+  - botão de vista cortado em telas de 1366 px;
+  - rótulos sobrepostos no gráfico de persistência;
+  - contradição entre o texto do Ato 2 e a regra de entrada da coorte;
+  - diferença entre pessoas e internações agora explicada;
+  - siglas AIH, CEAF e ICP definidas na primeira ocorrência;
+  - supressão `n < 10` citada no texto do painel em que ocorre.
+- **Dashboard, acessibilidade e celular:**
+  - contraste do texto secundário elevado para 5,2:1 (`design/tokens.json`);
+  - seletores de vista como botões HTML acessíveis por teclado;
+  - rótulos quebrados em telas estreitas;
+  - tabela de dados do painel sem limite de 60 linhas.
+- **Pôster:** a conclusão fala de *registro* de dispensação no CEAF, não de tratamento, e usa o denominador de pessoas.
+- **Métricas:** ordem estável das linhas na tabela de fluxo residência → hospital.
+
+## [0.9.0] — 07/12/2026 (manhã)
+
+Primeira versão pública. Inclui:
+- pipeline em cinco camadas: coorte, métricas, supressão, dashboard e site;
+- dashboard em 4 atos;
+- marcos estritos de persistência pós-ICP (3, 6 e 12 meses);
+- design system v0.2.
+
+[1.0.0-rc.1]: https://github.com/romulorcruz/CardioNexus/compare/v0.9.0...v1.0.0-rc.1
+[0.9.0]: https://github.com/romulorcruz/CardioNexus/releases/tag/v0.9.0

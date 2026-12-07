@@ -1,12 +1,13 @@
 # CardioNexus
 
-**Evidência de mundo real em doença isquêmica do coração no SUS (2022–2025): carga hospitalar, desigualdades regionais e trajetórias assistenciais na coorte Nexus.**
+**Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)**
 
 Projeto apresentado na 1ª edição do Study-a-thon RWE Brasil (2026, tema saúde cardiovascular). Este repositório contém o pipeline reprodutível, o dashboard e o design system. **Não contém dados**: a base Nexus Cardiometabólico é de acesso restrito aos inscritos no evento.
 
 - **Dashboard:** https://romulorcruz.github.io/CardioNexus/ (publicado após a validação dos números)
 - **Plano analítico:** [`docs/METODO.md`](docs/METODO.md)
 - **Autor:** Romulo Cruz
+- **Versões:** o que mudou em cada versão está no [`CHANGELOG.md`](CHANGELOG.md); cada versão tem uma tag (`v0.9.0`, `v1.0.0-rc.1`, …). O rodapé do dashboard mostra a versão que está no ar.
 
 ---
 
@@ -42,6 +43,7 @@ O pipeline tem cinco camadas, cada uma em `src/`:
 | 3 · Proteção | `src/disclosure/supressao.py` | Suprime toda célula com `n < 10` e aplica supressão complementar |
 | 4 · Dashboard | `src/dashboard/` | Gera o HTML autocontido e confere cada gráfico contra a tabela agregada de origem |
 | 5 · Site | `src/publicacao.py`, `publicar_site.py` | Monta o site estático (dashboard, narrativa, método e dados agregados) |
+| 6 · Pôster | `src/poster/`, `poster/*.json` | Gera o pôster A0 sobre o template do evento (não incluído aqui), com os números lidos das tabelas agregadas |
 
 As saídas vão para `outputs/`, também fora do Git.
 
@@ -65,7 +67,7 @@ As saídas vão para `outputs/`, também fora do Git.
 src/          pipeline (coorte, métricas, supressão, dashboard, site)
 dashboard/    conteúdo e plano dos painéis
 design/       design system: tokens, estilo Matplotlib, fontes, logo, malha das UFs
-poster/       pôster científico
+poster/       pôster científico: textos, números citados, gráficos e referências
 docs/         plano analítico
 ```
 
