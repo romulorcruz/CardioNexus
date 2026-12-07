@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Se usar este projeto, cite-o como abaixo."
 title: "CardioNexus: Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)"
-version: "1.0.0"
+version: "1.0.1"
 type: software
 authors:
   - family-names: Cruz
