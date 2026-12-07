@@ -1,11 +1,11 @@
 # Dashboard CardioNexus — Planejamento Executivo e Arquitetura (Entrega B)
 
-> Documento para **auditar, modificar e reescrever** o conteúdo dos painéis, **redimensionar** o layout e revisar a **engenharia** do dashboard. As regras analíticas estão em [`docs/METODO.md`](../docs/METODO.md); as visuais em [`design/README.md`](../design/README.md).
+> Documento para **auditar, modificar e reescrever** o conteúdo dos painéis, **redimensionar** o layout e revisar a **engenharia** do dashboard. As regras analíticas estão em [`wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md`](../wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md); as visuais em [`design/README.md`](../design/README.md).
 
 ## 1. Requisitos (edital) → decisões
 | Requisito do edital (itens 1.5, 5.1 e 6.1) | Decisão |
 |---|---|
-| "Dashboard ou retrato visual de uma afecção, com narrativa de uma página" | Dashboard + narrativa de 1 página (`narrativa_template.md`) |
+| "Dashboard ou retrato visual de uma afecção, com narrativa de uma página" | Dashboard + narrativa de 1 página (`outputs/entregas/B_retrato/documento_entrega_B.md`, local) |
 | Principais achados; cenários; implicações para pacientes, serviços e SUS; insights | Cada painel = 1 achado em 1 frase; filtros como "cenários"; seção final de implicações |
 | Critério: facilidade de uso, **interatividade**, experiência do usuário | Interatividade no navegador (filtros, dica por marca, alternância bruta × padronizada) |
 | Envio em pasta de drive; formatos a divulgar | **Arquivo HTML único e autocontido** (abre offline, sem servidor, sem internet) + PDF de captura como reserva |
@@ -65,35 +65,31 @@ Todo o conteúdo editável de cada painel vive em [`paineis.yaml`](paineis.yaml)
 | `barras_h` | proporções por categoria, com IC | ordenadas por valor; "Sem informação" no fim, em cinza |
 | `barras_agrupadas` | duas séries por categoria | legenda + rótulo direto; cor por entidade |
 | `pontos_ic` | estimativas com IC (bruta × padronizada) | bruta vazada cinza; padronizada cheia |
-| `mapa_uf` | mapa coroplético das 27 UF | escala sequencial petróleo; suprimidos hachurados |
+| `funil_jornada` | funil da jornada assistencial (`P0`) | conecta `K_kpis.csv` e `H8_persistencia.csv` |
 | `texto` | implicações, limitações, hipótese | sem gráfico |
 
 Novo tipo = nova função em `graficos.py` registrada no dicionário `TIPOS`; nenhum outro arquivo muda.
 
-## 5. Layout (grade de 12 colunas, largura máx. 1280 px)
-| Ordem | Seção | Painéis | Largura |
+## 5. Layout (Jornada Única em 4 Atos, grade de 12 colunas, largura máx. 1280 px)
+| Ordem | Ato | Painéis | Largura |
 |---|---|---|---|
-| 0 | Cabeçalho | título oficial, faixa PICOT, 4 KPIs (`K1`–`K4`) | 12 |
-| 1 | Panorama | `P1` volume por ano e subtipo · `P1b` valor faturado e permanência | 7 · 5 |
-| 2 | Quem | `P2` perfil (sexo/idade/raça) · `P2b` multimorbidade e polifarmácia | 6 · 6 |
-| 3 | Onde | `P3` mapa UF (letalidade bruta / valor) · `P3b` deslocamento por região | 7 · 5 |
-| 4 | Desfecho | `P4` letalidade bruta × padronizada por região · `P4b` por faixa etária e sexo | 7 · 5 |
-| 5 | Acesso | `P5` APAC de clopidogrel/atorvastatina após alta por região e perfil | 12 |
-| 6 | Pós-angioplastia | `P6` sem APAC de clopidogrel após ICP | 12 |
-| 7 | Exploratório CEAF | `P7` `(1,1)` vs `(1,0)` · `P7b` faixas de dose | 6 · 6 |
-| 8 | Leitura para o SUS | `Q1` implicações · `Q2` limitações · `Q3` hipótese farmacogenética | 4 · 4 · 4 |
-| 9 | Rodapé | método, fontes, reprodutibilidade, aviso de uso | 12 |
+| 0 | Cabeçalho | título oficial, 5 KPIs (`K1`–`K5`, incluindo ponte ICP) | 12 |
+| 1 | Ato 1 · Funil da Jornada | `P0` funil 125.805 → 100.851 → 45.727 → 32.208 → 22,0% → 16,4% | 12 |
+| 2 | Ato 2 · Hospital e Território | `P1` · `P1b` (7·5), `P2` · `P2b` (6·6), `P3` · `P3b` (7·5), `P4` · `P4b` (7·5) | 12 |
+| 3 | Ato 3 · Paradoxo Pós-Alta | `P5` (12), `P6` (12), `P6b` cascata 3/6/12m · `P6c` deslocamento × lacuna (6·6) | 12 |
+| 4 | Ato 4 · Impacto SUS e Limitações | `Q1` implicações · `Q2` 6 limitações (SI_11 §9) · `Q3` próximos passos | 4 · 4 · 4 |
+| 5 | Rodapé | PICOT (sem clopidogrel × atorvastatina), método, fontes, reprodutibilidade | 12 |
 
 **Redimensionar:** mudar `largura`/`altura` no YAML; abaixo de 900 px a grade colapsa para 1 coluna (CSS). Tipografia do dashboard = tokens × `dashboard_scale` (1,6).
 
 ## 6. Interatividade e proteção de divulgação
 - Filtros implementados como **menus no próprio gráfico** (Plotly `updatemenus`): cada opção já é uma série pré-calculada e suprimida; nada é recalculado no navegador.
-- **Máximo de dois estratos simultâneos** por série (região × um filtro), conforme METODO §6, para impedir recuperar células suprimidas por subtração.
+- **Máximo de dois estratos simultâneos** por série (região × um filtro), conforme SI_11 §6, para impedir recuperar células suprimidas por subtração.
 - Dica por marca: estimativa, IC 95%, numerador/denominador (apenas se ≥ 10) e aviso "suprimido (n<10)".
 - Sem dados individuais, sem chamadas de rede, sem cookies.
 
 ## 7. Narrativa de uma página (Entrega B)
-Estrutura fixa em [`narrativa_template.md`](narrativa_template.md) (≈ 450 palavras): contexto → o que foi feito → 3–4 achados (cada um referenciando um `id` de painel) → implicações para pacientes, serviços e SUS → limitações → próximos passos. A versão preenchida com números fica em `outputs/` até validação.
+Texto final em `outputs/entregas/B_retrato/documento_entrega_B.md` (local; o modelo inicial foi arquivado fora do repositório). Estrutura seguida (≈ 450 palavras): contexto → o que foi feito → 3–4 achados (cada um referenciando um `id` de painel) → implicações para pacientes, serviços e SUS → limitações → próximos passos. A versão preenchida com números fica em `outputs/` até validação.
 
 ## 8. Engenharia
 | Item | Decisão |
@@ -108,7 +104,7 @@ Estrutura fixa em [`narrativa_template.md`](narrativa_template.md) (≈ 450 pala
 
 ## 9. Fluxo de auditoria e revisão
 1. Rodar `run_pipeline.py` → conferir `outputs/qa_relatorio.md` (todas as verificações `OK`).
-2. Revisar `outputs/agregados/` (números) contra o funil de seleção da coorte.
+2. Revisar `outputs/agregados/` (números) contra o funil em `wiki/secrets/`.
 3. Escrever `titulo` (achado) de cada painel no YAML; regenerar.
 4. Abrir o HTML, conferir cada painel com o checklist do design system (§5 do `design/README.md`).
 5. Exportar PDF de captura (Imprimir → Salvar como PDF) como reserva.
@@ -118,7 +114,7 @@ Modo escuro com alternância; exportação PNG por painel; filtro por UF no mosa
 
 ## Publicação (GitHub Pages)
 
-O site público tem quatro páginas: dashboard (`index.html`), narrativa, método (METODO renderizado) e dados agregados (CSVs pós-supressão para download). Ele é montado em `outputs/site/` e enviado para a branch `gh-pages`, que guarda só esses arquivos e tem histórico próprio. Os dados individuais nunca saem da máquina local; apenas o conteúdo agregado da `gh-pages` é servido.
+O site público tem quatro páginas: dashboard (`index.html`), narrativa, método (SI_11 renderizado) e dados agregados (CSVs pós-supressão para download). Ele é montado em `outputs/site/` e enviado para a branch `gh-pages`, que guarda só esses arquivos e tem histórico próprio. O repositório (código, wiki, PDFs, dados) continua privado; apenas o conteúdo da `gh-pages` é servido.
 
 ```
 uv run --with-requirements requirements.txt python -I run_pipeline.py
@@ -133,4 +129,4 @@ Travas (`src/publicacao.py`), qualquer falha bloqueia a publicação:
 - varredura do site por caminhos locais e e-mails;
 - modo `final` exige que `outputs/achados.yaml` não exista (frases já validadas em `paineis.yaml`).
 
-O modo preliminar (padrão) mostra uma faixa de aviso no topo e pede aos buscadores que não indexem o site. Para conferir antes de publicar, sirva `outputs/site/` localmente, por exemplo com `python -m http.server 8766 --directory outputs/site`.
+O modo preliminar (padrão) mostra uma faixa de aviso no topo e pede aos buscadores que não indexem o site. Para conferir antes de publicar, sirva `outputs/site/` (configuração `site` em `.claude/launch.json`, porta 8766).

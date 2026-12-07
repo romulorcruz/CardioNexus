@@ -1,4 +1,4 @@
-"""Camada 1 — Coorte (METODO §2–§3). Lê data/raw e grava tabelas linha a linha em data/processed.
+"""Camada 1 — Coorte (SI_11 §2–§3). Lê data/raw e grava tabelas linha a linha em data/processed.
 
 Saídas (local, fora do Git):
   paciente.parquet          1 linha por paciente do universo U
@@ -195,15 +195,19 @@ def construir(con: duckdb.DuckDBPyConnection | None = None) -> dict:
         """)
         con.execute(f"""
             create or replace temp table pos_icp as
-            select i.patient_id, i.tipo_icp, p.sexo, p.faixa_etaria, p.raca_cor, p.regiao_res,
+            select i.patient_id, i.alta, i.tipo_icp, i.intermunicipal, p.sexo, p.faixa_etaria, p.raca_cor, p.regiao_res,
                    coalesce(pp.n_med_ceaf_pre, 0) n_med_ceaf_pre,
                    coalesce(bool_or(ap.farmaco = 'clop' and ap.mes < year(i.adm) * 12 + month(i.adm)), false) clop_prior,
                    coalesce(bool_or(ap.farmaco = 'clop' and ap.mes between year(i.alta) * 12 + month(i.alta)
-                                    and year(i.alta) * 12 + month(i.alta) + {C.JANELA_MESES}), false) clop_win
+                                    and year(i.alta) * 12 + month(i.alta) + {C.JANELA_MESES}), false) clop_win,
+                   coalesce(bool_or(ap.farmaco = 'clop' and ap.mes between year(i.alta) * 12 + month(i.alta) + 4
+                                    and year(i.alta) * 12 + month(i.alta) + 6), false) clop_6m,
+                   coalesce(bool_or(ap.farmaco = 'clop' and ap.mes between year(i.alta) * 12 + month(i.alta) + 10
+                                    and year(i.alta) * 12 + month(i.alta) + 12), false) clop_12m
             from icp i join paciente p using (patient_id)
             left join polif_icp_pre pp using (patient_id)
             left join apac ap on ap.patient_id = i.patient_id
-            group by 1, 2, 3, 4, 5, 6, 7
+            group by 1, 2, 3, 4, 5, 6, 7, 8, 9
         """)
         p = C.PROC / f"pos_icp_{cen}.parquet"
         con.execute(f"copy pos_icp to '{p.as_posix()}' (format parquet)")

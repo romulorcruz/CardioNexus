@@ -1,4 +1,4 @@
-"""Camada 2 — Métricas por painel (METODO §4). Cada função devolve linhas no contrato do METODO §7.
+"""Camada 2 — Métricas por painel (SI_11 §4). Cada função devolve linhas no contrato do SI_11 §7.
 
 `gerar()` calcula tudo, aplica a supressão (camada 3) e grava outputs/agregados/<tabela>.csv.
 """
@@ -41,6 +41,8 @@ def kpis(d) -> list[dict]:
            linha("K", "n_aih", "total", "Total", "", "", len(aih), np.nan, len(aih), np.nan, np.nan, "AIH", "contagem")]
     out += proporcoes(aih, "obito", "K", "letalidade_aih", "AIH")
     out += medianas(aih, "valor", "K", "valor_mediano", "R$ por AIH")
+    out += proporcoes(aih, "angio", "K", "prop_icp", "AIH")
+    out += medianas(aih, "valor", "K", "valor_mediano_icp", "R$ por AIH", "angio")
     return out
 
 
@@ -56,7 +58,9 @@ def d1_valor(d) -> list[dict]:
     aih = d["aih"]
     return (medianas(aih, "valor", "P1b", "valor", "R$ por AIH", "subtipo")
             + medianas(aih, "diarias", "P1b", "diarias", "diárias por AIH", "subtipo")
-            + proporcoes(aih, "uti", "P1b", "uti", "AIH", "subtipo"))
+            + proporcoes(aih, "uti", "P1b", "uti", "AIH", "subtipo")
+            + proporcoes(aih, "angio", "P1b", "prop_icp", "AIH")
+            + medianas(aih, "valor", "P1b", "valor_icp", "R$ por AIH", "angio"))
 
 
 def h3_perfil(d) -> list[dict]:
@@ -173,6 +177,41 @@ def h8_icp(d) -> list[dict]:
     return out
 
 
+def h8_persistencia(d) -> list[dict]:
+    out = []
+    cortes = {
+        "principal": [("3 meses", "clop_win", "2025-08-31"), ("6 meses", "clop_6m", "2025-05-31"), ("12 meses", "clop_12m", "2024-11-30")],
+        "sens": [("3 meses", "clop_win", "2025-05-31"), ("6 meses", "clop_6m", "2025-02-28"), ("12 meses", "clop_12m", "2024-08-31")],
+    }
+    for cen in ["principal", "sens"]:
+        ic = d[f"pos_icp_{cen}"].copy()
+        ic["alta"] = pd.to_datetime(ic["alta"])
+        met = "persistencia_clop" if cen == "principal" else "persistencia_clop_sens"
+        for rot, col, dt_max in cortes[cen]:
+            sub = ic[ic["alta"] <= pd.Timestamp(dt_max)]
+            for r in proporcoes(sub, col, "P6b", met, "paciente"):
+                r.update(estrato_1="Horizonte", valor_1=rot, estrato_2="Total", valor_2="Total")
+                out.append(r)
+            for r in proporcoes(sub, col, "P6b", met, "paciente", "regiao_res"):
+                r.update(estrato_2=r["estrato_1"], valor_2=r["valor_1"], estrato_1="Horizonte", valor_1=rot)
+                out.append(r)
+    return out
+
+
+def h8_desloc(d) -> list[dict]:
+    out = []
+    for cen in ["principal", "sens"]:
+        ic = d[f"pos_icp_{cen}"].dropna(subset=["intermunicipal"]).assign(
+            sem_clop=lambda x: ~x["clop_win"],
+            desloc=lambda x: np.where(x["intermunicipal"], "Outro município", "Mesmo município"),
+        )
+        met = "sem_clop_desloc" if cen == "principal" else "sem_clop_desloc_sens"
+        for r in proporcoes(ic, "sem_clop", "P6c", met, "paciente", "desloc"):
+            r.update(estrato_1="Deslocamento")
+            out.append(r)
+    return out
+
+
 def _taxas(g: pd.DataFrame, painel, metrica, v1, cen) -> dict:
     ev, pm = float(g["evento"].sum()), float(g["pessoa_meses"].sum())
     t, li, ls = poisson_taxa(ev, pm)
@@ -208,6 +247,8 @@ TABELAS = {
     "D2_letalidade_perfil.csv": d2_perfil,
     "H9_apac.csv": h9_apac,
     "H8_icp.csv": h8_icp,
+    "H8_persistencia.csv": h8_persistencia,
+    "H8_deslocamento.csv": h8_desloc,
 }
 
 
@@ -216,7 +257,6 @@ def gerar() -> dict:
     d = _ler()
     saidas, erros = {}, {}
     blocos = {nome: f(d) for nome, f in TABELAS.items()}
-    blocos["X_ceaf.csv"], blocos["X_dose.csv"] = x_ceaf(d)
     for nome, linhas in blocos.items():
         df = pd.DataFrame(linhas)
         if "n_pacientes" not in df:

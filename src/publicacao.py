@@ -2,8 +2,8 @@
 
 Monta em outputs/site/ um site estático e autocontido com:
   index.html      dashboard interativo
-  narrativa.html  narrativa de uma página (outputs/narrativa.md)
-  metodo.html     plano analítico (docs/METODO.md)
+  narrativa.html  narrativa de uma página (outputs/entregas/B_retrato/documento_entrega_B.md)
+  metodo.html     plano analítico (wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md)
   dados.html      tabelas agregadas pós-supressão para download (dados/*.csv)
 
 Só sai daqui o que passa pelas travas: supressão verificada em todo CSV, dashboard validado contra
@@ -33,8 +33,8 @@ from src.dashboard.validar import main as validar_dashboard
 from src.disclosure.supressao import verificar
 
 SITE = C.OUT / "site"
-SI11 = C.RAIZ / "docs" / "METODO.md"
-NARRATIVA = C.OUT / "narrativa.md"
+SI11 = C.RAIZ / "wiki" / "supporting_info" / "SI_11_Plano_Analitico_Rota_A.md"
+NARRATIVA = C.OUT / "entregas" / "B_retrato" / "documento_entrega_B.md"
 BRANCH = "gh-pages"
 AVISO_PRELIMINAR = ("Resultados preliminares, em validação. "
                     "Dados agregados com supressão de células com n < 10.")
@@ -55,8 +55,8 @@ DESCRICAO_CSV = {
     "D2_letalidade_perfil": "Letalidade por faixa etária e sexo (P4b)",
     "H9_apac": "APAC de clopidogrel e atorvastatina em até 3 meses após a alta (P5)",
     "H8_icp": "Angioplastia sem APAC de clopidogrel (P6)",
-    "X_ceaf": "Exploratório: reinternação aguda por perfil de registro no CEAF (P7)",
-    "X_dose": "Exploratório: reinternação aguda por dose de atorvastatina (P7b)",
+    "H8_persistencia": "Cascata de persistência de clopidogrel pós-ICP aos 3, 6 e 12 meses (P6b)",
+    "H8_deslocamento": "Lacuna de clopidogrel pós-ICP em 3 meses por deslocamento intermunicipal (P6c)",
 }
 
 
@@ -71,7 +71,7 @@ def checar(modo: str) -> list[str]:
     if modo == "final" and (C.OUT / "achados.yaml").exists():
         erros.append("modo final: outputs/achados.yaml ainda existe; mova as frases validadas para dashboard/paineis.yaml")
     if not NARRATIVA.exists():
-        erros.append("outputs/narrativa.md não encontrado")
+        erros.append("outputs/entregas/B_retrato/documento_entrega_B.md não encontrado")
     return erros
 
 

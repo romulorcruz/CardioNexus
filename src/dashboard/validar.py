@@ -42,6 +42,24 @@ def validar_painel(p: dict, T: dict) -> list[str]:
     if p.get("metrica"):
         df = df[df["metrica"] == p["metrica"]]
     fig = TIPOS[p["grafico"]](df, p, T)
+    if p["grafico"] == "funil_jornada":
+        h8 = pd.read_csv(C.AGREG / "H8_persistencia.csv")
+        h8_tot = h8[(h8["metrica"] == "persistencia_clop") & (h8["valor_2"] == "Total")].set_index("valor_1")
+        k_idx = df.set_index("metrica")
+        esperado_funil = np.array([
+            float(k_idx.loc["n_pacientes", "estimativa"]),
+            float(k_idx.loc["n_aih", "estimativa"]),
+            float(k_idx.loc["prop_icp", "numerador"]),
+            float(h8_tot.loc["3 meses", "denominador"]),
+            float(h8_tot.loc["3 meses", "numerador"]),
+            float(h8_tot.loc["12 meses", "numerador"]),
+        ])
+        vistos = np.array(_valores_tracos(fig))
+        if not np.allclose(sorted(vistos), sorted(esperado_funil), rtol=1e-6):
+            erros.append("valores do funil divergem de K_kpis.csv / H8_persistencia.csv")
+        if not fig.layout.xaxis.title.text:
+            erros.append("eixo de valor sem título")
+        return erros
     if p["grafico"] in ("barras_h",) and p.get("filtro_dimensao"):
         from src.dashboard.graficos import DIM_CHAVE
         dims = [DIM_CHAVE.get(x, x) for x in p["filtro_dimensao"]]

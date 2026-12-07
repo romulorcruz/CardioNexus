@@ -1,4 +1,4 @@
-"""Verificações de qualidade (METODO §8). Grava outputs/qa_relatorio.md (local, fora do Git)."""
+"""Verificações de qualidade (SI_11 §8). Grava outputs/qa_relatorio.md (local, fora do Git)."""
 from __future__ import annotations
 
 import duckdb
@@ -32,8 +32,11 @@ def relatorio(resultado: dict) -> bool:
             e.append("estimativa em célula suprimida")
         ok(f"Supressão íntegra: {nome}", not e, "; ".join(e))
     ok("Sem erros reportados pela camada de supressão", not resultado["erros"], str(resultado["erros"]))
-    sens = t["X_ceaf.csv"]
-    ok("Cenário de sensibilidade de datas executado", (sens["valor_2"] == "Sensibilidade").any())
+    sens = t["H8_icp.csv"]
+    ok("Cenário de sensibilidade de datas executado", (sens["metrica"] == "sem_clop_sens").any())
+    ok("Ponte ICP presente em K_kpis.csv", "prop_icp" in k.index and "valor_mediano_icp" in k.index)
+    ok("H8_persistencia.csv gerada e não vazia", "H8_persistencia.csv" in t and len(t["H8_persistencia.csv"]) > 0)
+    ok("H8_deslocamento.csv gerada e não vazia", "H8_deslocamento.csv" in t and len(t["H8_deslocamento.csv"]) > 0)
 
     linhas = ["# Relatório de QA (local)", "", "| Verificação | Resultado | Detalhe |", "|---|---|---|"]
     linhas += [f"| {n} | {'OK' if c else 'FALHA'} | {d} |" for n, c, d in checks]

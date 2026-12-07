@@ -1,24 +1,45 @@
 ---
-title: Plano analítico do CardioNexus
-version: 1.0
-updated: 2026-12-06
-author: Romulo Cruz
+title: SI-11 · Plano Analítico da Rota A (fonte única de verdade operacional)
+type: supporting_information
+hypothesis: D1, D2, H3, H8, H9 (núcleo) · H1/H2, H4, H6 (arquivado)
+status: núcleo
+version: 1.2
+updated: 2026-12-07
+author: Equipe CardioNexus
 ---
 
-# Plano analítico do CardioNexus
+# Supporting Information 11 — Plano Analítico da Rota A
 
-> **Fonte única de verdade operacional** para o pipeline `src/` e para o dashboard. Não contém contagens: os números só existem nas saídas agregadas geradas localmente pelo pipeline, com supressão de células `n < 10`.
+> **Fonte única de verdade operacional** para o pipeline `src/`, para o dashboard e para os textos das Entregas A e B. Não contém contagens: números só existem em `outputs/` (local, fora do Git até validação) e em `wiki/secrets/`.
+
+## 0. Autoridade (quem decide o quê)
+| Questão | Fonte que decide | Observação |
+|---|---|---|
+| **Números** (contagens, proporções, IC, medianas) | `outputs/agregados/*.csv`, gerados por `run_pipeline.py` e conferidos por `src/dashboard/validar.py` | Nenhum texto cria número: só reproduz um CSV |
+| **Definições do método** (PICOT, denominadores, códigos, janelas, métricas, supressão, limitações) | **Este documento** | Vale sobre `SI_00`–`SI_10`, `AGENTS.md`, `dashboard/README.md` e conceitos da wiki |
+| **Execução das definições** | `src/config.py` (datas, códigos) e `src/` | Deve coincidir com este documento; divergência é erro de documentação ou de código, a corrigir |
+| **Escopo, segurança, terminologia e prazos** | `AGENTS.md` | Não repete definições daqui |
+| **Textos e visual** | Entregas A e B, `dashboard/paineis.yaml`, `design/README.md` | Derivados: em divergência, corrigem-se para seguir as linhas acima |
+
+Mapa completo dos documentos e do papel de cada um: `docs/MAPA_DOCUMENTACAO.md`.
 
 ## 1. Pergunta estruturada (PICOT exigido pelo edital, em leitura descritiva)
 | Elemento | Definição |
 |---|---|
 | **P** | Adultos (≥ 18 anos) da coorte Nexus Cardiometabólico com doença isquêmica do coração (`teve_i20_i25 = true`, `criterio_mesmo_grupo = true`), SUS, 2022–2025 |
-| **I** (exposição/estrato de interesse) | Estratos de território (região/UF de residência), sexo, faixa etária, raça/cor e ano; na camada CEAF, registro de APAC de clopidogrel com e sem atorvastatina |
-| **C** | Comparação entre estratos (sem grupo "não tratado"); na camada CEAF, `(1,0)` apenas clopidogrel |
-| **O** | Volume de internações, diárias, UTI, valor faturado da AIH, letalidade intra-hospitalar, registro de APAC após a alta, deslocamento para internação; na camada CEAF, reinternação isquêmica aguda |
+| **I** (exposição/estrato de interesse) | Estratos de território (região/UF de residência), sexo, faixa etária, raça/cor e ano; após angioplastia, também tipo de angioplastia, polifarmácia prévia no CEAF e deslocamento intermunicipal |
+| **C** | Comparação entre estratos (sem grupo "não tratado") |
+| **O** | Volume de internações, diárias, UTI, valor faturado da AIH (com vs. sem angioplastia), letalidade intra-hospitalar, registro e persistência de APAC pós-alta (3, 6 e 12 meses), deslocamento para internação |
 | **T** | 2022–2025 (internações); seguimento pós-alta até 12/2025 (sensibilidade 09/2025) |
 
 Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
+
+### 1.1 Mapa das entregas
+| Entrega | Recorte | Título | PICOT |
+|---|---|---|---|
+| **Projeto** (dashboard, documentação) | Rota A completa (`D1`, `D2`, `H3`, `H8`, `H9`); camada exploratória `X.a`/`X.b` arquivada | *Evidência de Mundo Real em Doença Isquêmica do Coração no SUS (2022–2025): Carga Hospitalar, Desigualdades Regionais e Trajetórias Assistenciais Longitudinais na Coorte Nexus* | Tabela acima |
+| **Entrega A · Evidência** | Pergunta **H8** (subcoorte pós-ICP) | Título oficial do projeto, com subtítulo específico: *Desigualdade regional no registro de clopidogrel após angioplastia coronariana no SUS (2022–2025)* | **P** sobreviventes à alta de internação isquêmica com angioplastia; **I** região de residência (e, secundariamente, raça/cor, sexo, idade, tipo de angioplastia, deslocamento intermunicipal); **C** Sudeste (e brancos, homens, 18–49 anos, angioplastia primária, mesmo município); **O** nenhuma APAC de clopidogrel do mês da alta até +3 meses (`H8.a`), persistência aos 3/6/12 meses (`H8.c`) e lacuna por deslocamento (`H8.d`); **T** 3, 6 e 12 meses após a alta, seguimento até 12/2025 (sens. 09/2025). `D1` (incluindo ponte ICP) e `D2` entram como contexto |
+| **Entrega B · Retrato** | Rota A completa | Título oficial | Tabela acima; narrativa de 1 página + dashboard |
 
 ## 2. Universo e tabelas analíticas
 **Universo de pacientes (`U`):** `pacientes` com `teve_i20_i25 = true`, `criterio_mesmo_grupo = true` e `idade_indice ≥ 18`.
@@ -28,7 +49,6 @@ Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
 **Internação isquêmica:** AIH com `grupo_cardiometabolico = 'I20-I25'` (ou seja, `cidpri` em I20–I25). Subtipos: **aguda** `I20–I24`; **crônica** `I25`.
 
 **Códigos:**
-
 | Item | Códigos |
 |---|---|
 | `ANGIO` (angioplastia coronariana, `sp_procrea`) | `0406030014`, `0406030022`, `0406030030`, `0406030049` (primária), `0406030065`, `0406030073` |
@@ -55,6 +75,7 @@ Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
 | D1.b | Permanência (diárias) | AIH | AIH | mediana (IQR) |
 | D1.c | Uso de UTI | AIH | AIH | proporção, IC Wilson 95% |
 | D1.d | **Valor faturado da AIH (tabela SUS)** | AIH | AIH | mediana (IQR), em R$ |
+| D1.e | **Ponte ICP no panorama**: fração de AIHs com ICP e valor faturado mediano com vs. sem ICP | AIH | AIH | proporção (Wilson) e mediana (IQR) |
 | D2.a | Letalidade intra-hospitalar | AIH | AIH | bruta (Wilson) e **padronizada** (§5) |
 | D2.b | Letalidade na internação-índice | paciente | índice | bruta (Wilson) |
 | H3.a | Perfil: sexo, faixa etária, raça/cor (com "Sem informação") | paciente | coorte completa | proporção (Wilson) |
@@ -65,8 +86,11 @@ Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
 | H9.c | Fluxo região de residência → região do hospital | AIH | AIH | matriz de proporções por linha |
 | H9.d | APAC de clopidogrel / de atorvastatina na janela de marco | paciente | subcoorte pós-alta | proporção (Wilson) |
 | H8.a | **Sem** APAC de clopidogrel na janela após angioplastia | paciente | subcoorte pós-ICP | proporção (Wilson); sensibilidade: excluindo usuários prevalentes |
-| X.a | Reinternação isquêmica **aguda** após a janela, `(1,1)` vs `(1,0)` | paciente | usuários **novos** de clopidogrel na janela, sem evento isquêmico dentro da janela | taxa por 100 pessoas-mês (IC Poisson exato) e proporção |
-| X.b | Idem por dose máxima de atorvastatina na janela: `10–20 mg`, `40 mg`, `80 mg` | paciente | idem, braço `(1,1)` | taxa por 100 pessoas-mês |
+| H8.b | Idem, estratificado por **polifarmácia prévia no CEAF** (nº de `proc_id` distintos na `sia_am` em meses anteriores ao mês da admissão-índice: `Nenhum`, `1`, `2–4`, `5 ou mais`) | paciente | subcoorte pós-ICP | proporção (Wilson). Medida antes da internação para evitar circularidade com o próprio clopidogrel pós-alta |
+| H8.c | **Cascata de persistência de clopidogrel no CEAF** aos 3, 6 e 12 meses após alta de ICP (elegibilidade por data de alta: principal 3m ≤ 31/08/2025, 6m ≤ 31/05/2025, 12m ≤ 30/11/2024; sens. 3m ≤ 31/05/2025, 6m ≤ 28/02/2025, 12m ≤ 31/08/2024) | paciente | subcoorte pós-ICP elegível ao marco | proporção (Wilson) |
+| H8.d | Lacuna de clopidogrel em 3 meses pós-ICP estratificada por **deslocamento intermunicipal** (`Mesmo município` vs. `Outro município`) | paciente | subcoorte pós-ICP | proporção (Wilson) |
+| X.a | *(Arquivado)* Reinternação isquêmica **aguda** após a janela, `(1,1)` vs `(1,0)` | — | — | arquivado na v1.2 |
+| X.b | *(Arquivado)* Idem por dose máxima de atorvastatina na janela | — | — | arquivado na v1.2 |
 
 **Pessoa-tempo (X):** do mês seguinte ao fim da janela até o mês da 1ª reinternação aguda ou 12/2025 (sens. 09/2025). Óbito hospitalar em reinternação conta como evento da internação em que ocorre; óbito extra-hospitalar não é observável (limitação).
 
@@ -102,22 +126,44 @@ Colunas: `painel, metrica, estrato_1, valor_1, estrato_2, valor_2, numerador, de
 5. A Nexus **não** é base populacional (linkage concentrado no Sudeste e na alta complexidade): usar "volume/proporção na coorte", nunca "incidência".
 6. Sem genótipo, epigenética, exames laboratoriais, tabagismo ou escores de risco.
 
-## 10. Decisões operacionais
+## 10. Decisões que resolvem inconsistências anteriores
 | Ponto | Decisão |
 |---|---|
-| Lacuna pós-ICP | Núcleo = proporção sem APAC após ICP, descritiva; associação com reinternação **não** é feita no núcleo |
-| Desigualdade regional | Núcleo descritivo (proporções com IC); SIM e CNES fora de escopo |
-| Janela de marco | Alta ≤ 31/08/2025 e seguimento até 31/12/2025; sensibilidade alta ≤ 31/05/2025 e seguimento até 30/09/2025 |
+| SI_11 inexistente | Este documento passa a ser a fonte operacional |
+| H8 com redação causal (`SI_08`) | Núcleo = proporção sem APAC após ICP; associação com reinternação **não** é feita no núcleo |
+| H9 com modelos e SIM/CNES (`SI_09`) | Núcleo descritivo (proporções com IC); SIM/CNES fora de escopo |
+| "Marco antes de 12/2025" ambíguo | Alta ≤ 31/08/2025 e seguimento até 31/12/2025; sensibilidade alta ≤ 31/05/2025 e seguimento até 30/09/2025 |
 | Unidade de D2 | Por AIH (painel principal, bruta e padronizada) e por paciente na internação-índice (complementar) |
 | Mapa de contagens | Mapear apenas razões (letalidade, proporções, mediana de valor), nunca volume |
 | Definição de internação | AIH com `cidpri` em I20–I25 dos pacientes de `U`; pacientes sem AIH isquêmica entram só nos denominadores por paciente |
 | `proc_id` × `sp_procrea` para ICP | `sp_procrea` (procedimento principal da AIH) |
 
-## Referências metodológicas
-- Benchimol EI et al. The RECORD statement. *PLoS Med*. 2015. doi:10.1371/journal.pmed.1001885
-- Langan SM et al. The RECORD-PE statement. *BMJ*. 2018. doi:10.1136/bmj.k3532
-- Fu EL et al. *Clin Kidney J*. 2021. doi:10.1093/ckj/sfaa242
-- Sendor R, Stürmer T. *Pharmacoepidemiol Drug Saf*. 2022. doi:10.1002/pds.5407
-- Oliveira JCB et al. Nexus: A Deterministic Linkage Framework for Constructing Longitudinal Real-World Data in Brazil's Public Health System. *Pharmacoepidemiol Drug Saf*. 2026;35(6):e70391. doi:10.1002/pds.70391
 
-Plano do dashboard: [`dashboard/README.md`](../dashboard/README.md).
+## 11. Estado de implementação (07/12/2026)
+| Métrica | Tabela (`outputs/agregados/`) | Painel | Estado |
+|---|---|---|---|
+| D1.a | `D1_volume_ano.csv` | P1 | feito |
+| D1.b, D1.c, D1.d, D1.e | `D1_valor_permanencia.csv` (+ `K_kpis.csv`) | P1b, K4 | feito (inclui ponte ICP) |
+| D2.a | `D2_letalidade_regiao.csv`, `D2_letalidade_perfil.csv`, `H9_uf.csv` | P4, P4b, P3 | feito (bruta e padronizada) |
+| D2.b | `D2_letalidade_indice.csv` | texto | feito |
+| H3.a | `H3_perfil.csv` | P2 | feito |
+| H3.b, H3.c | `H3_morbidade.csv` | P2b | feito |
+| H9.a, H9.b | `H9_uf.csv`, `H9_deslocamento.csv` | P3, P3b | feito |
+| H9.c | `H9_fluxo.csv` | — | calculado; painel substituído por deslocamento (matriz quase toda na diagonal e suprimida) |
+| H9.d | `H9_apac.csv` | P5 | feito |
+| H8.a, H8.b | `H8_icp.csv` (`sem_clop`, `sem_clop_novos`, `*_sens`) | P6 | feito |
+| H8.c | `H8_persistencia.csv` | P6b | feito |
+| H8.d | `H8_deslocamento.csv` | P6c | feito |
+| X.a, X.b | — | — | arquivado na v1.2 (não exigido) |
+
+Fora deste plano (não executado nem planejado nesta versão): associação lacuna × reinternação no `H8`, `H7` (pravastatina), `H10`, `Target Trial`, `RERI`, `LightGBM/SHAP`, `SIM`, `CNES`.
+
+## 12. Histórico de versões
+| Versão | Data | Mudança |
+|---|---|---|
+| 1.0 | 2026-12-06 | Plano analítico inicial |
+| 1.1 | 2026-12-07 | §0 (autoridade), §1.1 (mapa das entregas), `H8.b` (polifarmácia prévia), §11 (estado de implementação) |
+| 1.2 | 2026-12-07 | Arquiva camada exploratória clopidogrel × atorvastatina (`X.a`/`X.b`); adiciona ponte ICP no panorama (`D1.e`), `H8.c` (persistência 3/6/12m) e `H8.d` (deslocamento intermunicipal) |
+
+## Links
+[[supporting_info/SI_00_Matriz_de_Hipoteses]] · [[concepts/Estrutura_de_Dados_Nexus_e_Montagem_da_Coorte]] · [[supporting_info/SI_08_H8_Lacuna_Cuidado_Pos_ICP]] · [[supporting_info/SI_09_H9_Equidade_Acesso_Regional]] · [[sources/Benchimol_2015_RECORD_Statement]] · [[sources/Langan_2018_RECORD_PE]] · [[sources/Fu_2021_Pharmacoepidemiology_Biases_Landmark]] · [[sources/Wan_2026_Landmark_Analysis_Limitations]] · [[sources/Sendor_2022_Confounding_Indication_Active_Comparators]] · plano do dashboard: `dashboard/README.md`

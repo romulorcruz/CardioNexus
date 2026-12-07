@@ -470,5 +470,52 @@ def mapa_uf(df, cfg, T):
     return fig
 
 
+def funil_jornada(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
+    """Funil da Jornada Única: conecta K_kpis.csv (coorte/AIH/ICP) e H8_persistencia.csv (3m/12m)."""
+    b = T["brand"]
+    k = df.set_index("metrica")
+    h8 = pd.read_csv(C.AGREG / "H8_persistencia.csv")
+    h8_tot = h8[(h8["metrica"] == "persistencia_clop") & (h8["valor_2"] == "Total")].set_index("valor_1")
+
+    n_pac = int(k.loc["n_pacientes", "estimativa"])
+    n_aih = int(k.loc["n_aih", "estimativa"])
+    n_icp = int(k.loc["prop_icp", "numerador"])
+    p_icp = float(k.loc["prop_icp", "estimativa"])
+    n_sob = int(h8_tot.loc["3 meses", "denominador"])
+    n_3m = int(h8_tot.loc["3 meses", "numerador"])
+    p_3m = float(h8_tot.loc["3 meses", "estimativa"])
+    n_12m = int(h8_tot.loc["12 meses", "numerador"])
+    p_12m = float(h8_tot.loc["12 meses", "estimativa"])
+
+    etapas = [
+        ("1. Coorte I20–I25 (pacientes)", n_pac, f"{n_pac:,}".replace(",", "."), b["navy"]),
+        ("2. Internações isquêmicas (AIHs)", n_aih, f"{n_aih:,}".replace(",", "."), b["navy"]),
+        ("3. AIHs com angioplastia (ICP)", n_icp, f"{n_icp:,} ({p_icp*100:.1f}%)".replace(",", "."), b["teal"]),
+        ("4. Sobreviventes pós-ICP (elegíveis)", n_sob, f"{n_sob:,}".replace(",", "."), b["teal"]),
+        ("5. APAC clopidogrel em 3 meses", n_3m, f"{n_3m:,} ({p_3m*100:.1f}%)".replace(",", "."), b["crimson"]),
+        ("6. APAC clopidogrel em 12 meses", n_12m, f"{n_12m:,} ({p_12m*100:.1f}%)".replace(",", "."), b["crimson"]),
+    ][::-1]
+
+    fig = go.Figure(go.Bar(
+        y=[e[0] for e in etapas],
+        x=[e[1] for e in etapas],
+        orientation="h",
+        marker_color=[e[3] for e in etapas],
+        text=[e[2] for e in etapas],
+        textposition="outside",
+        cliponaxis=False,
+        hovertemplate="%{y}<br><b>%{text}</b><extra></extra>",
+        showlegend=False,
+    ))
+    fig.update_layout(_base(T, p))
+    fig.update_layout(
+        xaxis=dict(title=dict(text=p.get("eixo", "Contagem (pacientes / AIHs)")),
+                   range=[0, n_pac * 1.22], separatethousands=True),
+        yaxis=dict(title=""),
+        margin=dict(l=10, r=40, t=20, b=40),
+    )
+    return fig
+
+
 TIPOS = {"linha_ano": linha_ano, "pontos_ic": pontos_ic, "barras_h": barras_h,
-         "barras_agrupadas": barras_agrupadas, "mapa_uf": mapa_uf}
+         "barras_agrupadas": barras_agrupadas, "mapa_uf": mapa_uf, "funil_jornada": funil_jornada}

@@ -23,11 +23,10 @@ PLOTLY_CFG = {"displaylogo": False, "responsive": True, "displayModeBar": False}
 ACHADOS_LOCAIS = C.OUT / "achados.yaml"   # frases-achado ainda não validadas (fora do Git)
 
 MACRO_STEPPER = [
-    ("01 Admissão", "panorama", ""),
-    ("02 Perfil & Território", "quem", ""),
-    ("03 Desfecho", "desfecho", "alert"),
-    ("04 Pós-Alta & CEAF", "acesso", "exp"),
-    ("05 Leitura SUS", "sus", ""),
+    ("Ato 1 · Funil da Jornada", "ato1", ""),
+    ("Ato 2 · Hospital & Território", "ato2", ""),
+    ("Ato 3 · Paradoxo Pós-Alta", "ato3", "alert"),
+    ("Ato 4 · Impacto SUS & Limites", "ato4", ""),
 ]
 
 
@@ -96,7 +95,7 @@ padding:44px 0 24px;border-bottom:1px solid var(--filete)}}
 
 /* Faixa escura marinho de ancoragem para os 4 Sinais Vitais (KPIs em trilha) */
 .kpis-band{{background:var(--navy);color:#fff;padding:30px 0 32px;border-bottom:3px solid var(--crimson)}}
-.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}}
+.kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}}
 .kpi{{position:relative;padding-left:16px;border-left:2px solid rgba(255,255,255,.22)}}
 .kpi::before{{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--navy);border:2.5px solid #fff}}
 .kpi.alert{{border-left-color:var(--crimson)}}
@@ -433,10 +432,11 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
                 f"<div class='foot'><span class='nota-curta'>{nota_curta}</span>"
                 f"<button class='btn-drawer' onclick=\"openDrawer('{p['id']}')\">[ + DADOS &amp; MÉTODO ]</button></div></div>")
         num, _, rot = sec["titulo"].partition(" · ")
+        denom = f"<p class='sh-denom' style='font-size:12px;color:var(--ink2);margin:4px 0 0'>{html.escape(sec['denominador'])}</p>" if sec.get("denominador") else ""
         secoes_html.append(
             f"<section class='sec' id='{sec['id']}'><div class='wrap'>"
             f"<div class='sh'><span class='sh-code'><span class='n'></span>{html.escape(num)}</span>"
-            f"<h2>{html.escape(rot or sec['titulo'])}</h2></div>"
+            f"<h2>{html.escape(rot or sec['titulo'])}</h2>{denom}</div>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
     gerado = datetime.now().strftime("%d/%m/%Y %H:%M")
     links_html = ("<div class='links'>" + "".join(f"<a href='{h}'>{html.escape(r)}</a>" for r, h in links) + "</div>") if links else ""
