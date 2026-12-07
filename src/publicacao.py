@@ -38,16 +38,9 @@ BRANCH = "gh-pages"
 AVISO_PRELIMINAR = ("Resultados preliminares, em validação. "
                     "Dados agregados com supressão de células com n < 10.")
 LINKS = [("Dashboard", "index.html"), ("Narrativa", "narrativa.html"), ("Sobre os dados", "metodo.html")]
-# Dashboard: o cabeçalho leva direto aos achados; a história e o método ficam no fim, em "Informações complementares".
+# Dashboard: o cabeçalho vai direto aos achados; narrativa e método ficam só no rodapé.
 # As tabelas agregadas não são oferecidas para download no site.
-COMPLEMENTARES = [
-    ("Ler a história · 2 min", "narrativa.html",
-     "Narrativa de uma página: o que os resultados mostram e o que significam para pacientes, serviços e SUS."),
-    ("Sobre os dados", "metodo.html",
-     "Fonte, definição da coorte, métricas, proteção de dados e limitações do estudo."),
-]
-
-
+LINKS_RODAPE = [("Narrativa", "narrativa.html"), ("Sobre os dados", "metodo.html")]
 
 # ------------------------------------------------------------------ travas
 def checar(modo: str) -> list[str]:
@@ -248,7 +241,7 @@ def montar(modo: str = "preliminar") -> Path:
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
-    construir(saida=SITE / "index.html", aviso=aviso, noindex=noindex, complementares=COMPLEMENTARES)
+    construir(saida=SITE / "index.html", aviso=aviso, noindex=noindex, links_rodape=LINKS_RODAPE)
     (SITE / "narrativa.html").write_text(_pagina("Narrativa", _narrativa(), aviso, noindex), encoding="utf-8")
     (SITE / "metodo.html").write_text(_pagina("Método", _metodo(), aviso, noindex), encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")

@@ -87,12 +87,6 @@ padding:44px 0 24px;border-bottom:1px solid var(--filete)}}
 .hero .links{{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}}
 .hero .links a{{color:var(--navy);text-decoration:none;font-family:{f_mono};font-size:{sz['mono_label']}px;border:1px solid var(--filete);background:var(--bg);padding:5px 12px}}
 .hero .links a:hover{{border-color:var(--teal);color:var(--teal)}}
-section.complementar{{padding:64px 0 0}}
-.comp{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}
-.comp a{{display:flex;flex-direction:column;gap:6px;padding:18px 20px;border:1px solid var(--filete);border-left:3px solid var(--teal);background:var(--panel);color:var(--ink2);text-decoration:none;font-size:{sz['small']}px;line-height:1.5}}
-.comp a b{{color:var(--navy);font-size:{sz['body']}px}}
-.comp a:hover{{border-color:var(--teal)}} .comp a:hover b{{color:var(--teal)}}
-.comp a:focus-visible{{outline:2px solid var(--teal);outline-offset:2px}}
 
 /* Pulso ECG real no topo */
 .pulse-wrap{{margin:28px 0 4px;padding:14px 18px 6px;background:rgba(255,255,255,.82);border:1px solid var(--filete)}}
@@ -592,16 +586,6 @@ def _card_texto(p: dict, larg: int) -> str:
 PICOT_ROT = {"P": "População", "I": "Exposição", "C": "Comparação", "O": "Desfechos", "T": "Tempo"}
 
 
-def _complementares(itens: list[tuple[str, str, str]] | None) -> str:
-    """Seção final com páginas de apoio (história e método), depois de todos os atos."""
-    if not itens:
-        return ""
-    cartoes = "".join(f"<a href='{h}'><b>{html.escape(r)}</b><span>{html.escape(d)}</span></a>" for r, h, d in itens)
-    return ("<section class='complementar' id='complementar' aria-labelledby='complementar-h'><div class='wrap'>"
-            "<div class='sh'><h2 id='complementar-h'>Informações complementares</h2></div>"
-            f"<nav class='comp' aria-label='Informações complementares'>{cartoes}</nav></div></section>")
-
-
 def _rodape(gerado: str, aviso_rodape: str, links: list[tuple[str, str]] | None = None) -> str:
     """Rodapé enxuto. PICOT, estimadores e diretrizes de relato ficam na página "Sobre os dados"."""
     flinks = ("<nav class='flinks' aria-label='Mais sobre o estudo'>"
@@ -623,10 +607,9 @@ def _stepper() -> str:
 
 def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = None,
               aviso: str | None = None, noindex: bool = False,
-              links_rodape: list[tuple[str, str]] | None = None,
-              complementares: list[tuple[str, str, str]] | None = None) -> str:
+              links_rodape: list[tuple[str, str]] | None = None) -> str:
     """Gera o HTML. Para o site público: `saida` (arquivo), `links` [(rótulo, href)] no cabeçalho,
-    `links_rodape` no rodapé, `complementares` [(rótulo, href, descrição)] na seção final "Informações complementares", `aviso` (faixa de status no topo) e `noindex` (pede aos buscadores que não indexem)."""
+    `links_rodape` no rodapé, `aviso` (faixa de status no topo) e `noindex` (pede aos buscadores que não indexem)."""
     cfg = yaml.safe_load(C.DASH_CFG.read_text(encoding="utf-8"))
     _achados_locais(cfg)
     T = json.loads(C.TOKENS.read_text(encoding="utf-8"))
@@ -747,7 +730,6 @@ var tRot;window.addEventListener('resize',function(){{clearTimeout(tRot);tRot=se
 es.forEach(function(e){{if(e.isIntersecting){{links.forEach(function(a){{a.classList.toggle('ativo',a.dataset.sec===e.target.id)}})}}}})}},
 {{rootMargin:'-40% 0px -55% 0px'}});document.querySelectorAll('section.sec').forEach(function(s){{obs.observe(s)}});}})();
 </script>
-{_complementares(complementares)}
 {_rodape(gerado, T['footer'], links_rodape)}
 </body></html>"""
     saida = Path(saida) if saida else C.DASH_OUT / "cardionexus_dashboard.html"

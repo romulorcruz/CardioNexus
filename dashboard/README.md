@@ -114,7 +114,7 @@ Modo escuro com alternância; exportação PNG por painel; filtro por UF no mosa
 
 ## Publicação (GitHub Pages)
 
-O site público tem três páginas: dashboard (`index.html`), narrativa e método (METODO renderizado), além do pôster. A narrativa e o método aparecem no fim do dashboard, em "Informações complementares". As tabelas agregadas não são oferecidas para download. Ele é montado em `outputs/site/` e enviado para a branch `gh-pages`, que guarda só esses arquivos e tem histórico próprio. O repositório (código, wiki, PDFs, dados) continua privado; apenas o conteúdo da `gh-pages` é servido.
+O site público tem três páginas: dashboard (`index.html`), narrativa e método (METODO renderizado), além do pôster. O dashboard liga a narrativa e o método pelo rodapé. As tabelas agregadas não são oferecidas para download. Ele é montado em `outputs/site/` e enviado para a branch `gh-pages`, que guarda só esses arquivos e tem histórico próprio. O repositório (código, wiki, PDFs, dados) continua privado; apenas o conteúdo da `gh-pages` é servido.
 
 ```
 uv run --with-requirements requirements.txt python -I run_pipeline.py
