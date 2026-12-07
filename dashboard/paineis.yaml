@@ -137,12 +137,12 @@ paineis:
     titulo: "Perfil de quem tem doença isquêmica na coorte"
     pergunta: "Qual o perfil por sexo, idade e raça/cor?"
     tabela: H3_perfil.csv
-    grafico: barras_h
+    grafico: empilhada_100
     eixo: "% das pessoas"
     filtro_dimensao: [faixa_etaria, sexo, raca_cor]
     largura: 6
     altura: 360
-    nota: "Percentual das pessoas da coorte. O traço em cada barra mostra a faixa de incerteza (IC 95%)."
+    nota: "Cada barra soma 100% das pessoas da coorte e mostra como elas se dividem por idade, sexo e raça/cor. A faixa de incerteza (IC 95%) aparece ao passar o mouse e na tabela."
     limitacao: "Raça/cor com preenchimento variável; 'Sem informação' aparece em cinza."
 
   - id: P2b
@@ -175,7 +175,7 @@ paineis:
     titulo: "Deslocamento para internação por região de residência"
     pergunta: "Quantas internações acontecem fora do município ou da UF de residência?"
     tabela: H9_deslocamento.csv
-    grafico: barras_agrupadas
+    grafico: halteres
     eixo: "% das internações"
     cor_por: deslocamento
     largura: 5
@@ -200,7 +200,7 @@ paineis:
     titulo: "Letalidade por faixa etária e sexo"
     pergunta: "Quem morre mais durante a internação?"
     tabela: D2_letalidade_perfil.csv
-    grafico: barras_agrupadas
+    grafico: linhas_categoria
     eixo: "Letalidade no hospital"
     cor_por: sexo
     largura: 5
@@ -210,16 +210,17 @@ paineis:
 
   - id: P5
     secao: ato3
-    titulo: "Registro de APAC de clopidogrel e atorvastatina em até 3 meses após a alta"
-    pergunta: "Quem tem clopidogrel e atorvastatina registrados no CEAF nos 3 meses após um evento agudo?"
+    titulo: "Registro de APAC de clopidogrel em até 3 meses após a alta de angina ou infarto"
+    pergunta: "Quem tem clopidogrel registrado no CEAF nos 3 meses após um evento agudo?"
     tabela: H9_apac.csv
-    grafico: barras_agrupadas
+    so_serie: Clopidogrel
+    grafico: pontos_dim
     eixo: "% com registro no CEAF em até 3 meses"
-    filtro_dimensao: [regiao, sexo, faixa_etaria, raca_cor]
-    cor_por: farmaco
+    filtro_dimensao: [regiao]
+    outros_fatores: [sexo, faixa_etaria, raca_cor]
     largura: 12
-    altura: 380
-    nota: "Pessoas que saíram vivas da primeira internação por angina ou infarto até agosto de 2025. O registro é contado do mês da alta até 3 meses depois."
+    altura: 260
+    nota: "Pessoas que saíram vivas da primeira internação por angina ou infarto até agosto de 2025, com ou sem angioplastia. O registro é contado do mês da alta até 3 meses depois. O P6 olha só quem fez angioplastia."
     limitacao: "Registro de retirada no CEAF; não inclui Atenção Básica, Farmácia Popular nem farmácia privada."
 
   - id: P6
@@ -228,11 +229,15 @@ paineis:
     pergunta: "Quantas pessoas saem da angioplastia sem clopidogrel registrado no CEAF?"
     tabela: H8_icp.csv
     metrica: sem_clop
-    grafico: barras_h
+    grafico: pontos_dim
+    mapa_regiao: true
+    cor_ponto: crimson
     eixo: "% sem registro no CEAF"
-    filtro_dimensao: [regiao, sexo, faixa_etaria, raca_cor, tipo_icp, polifarmacia_pre]
+    filtro_dimensao: [regiao]
+    # Caixa "Outros fatores" (recolhida): um gráfico de pontos por fator, todos visíveis juntos.
+    outros_fatores: [tipo_icp, sexo, faixa_etaria, raca_cor, polifarmacia_pre]
     largura: 12
-    altura: 360
+    altura: 400
     nota: "Pessoas que saíram vivas da primeira internação com angioplastia até agosto de 2025, acompanhadas do mês da alta até 3 meses depois. A lacuna é alta tanto para quem internou no próprio município quanto para quem internou em outro."
     limitacao: "Sem registro no CEAF não quer dizer que a pessoa parou o remédio."
 

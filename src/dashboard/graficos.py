@@ -511,42 +511,43 @@ def funil_jornada(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
     def pct(n, v):
         return f"{n:,} ({v*100:.1f}%)".replace(",", "X").replace(".", ",").replace("X", ".")
 
-    # Dois funis, um por unidade: pessoas (coorte → angioplastia → clopidogrel) e internações.
-    if p.get("etapas") == "internacoes":
-        etapas = [
-            ("Internações na coorte", n_aih, f"{n_aih:,}".replace(",", "."), b["navy"]),
-            ("Com angioplastia", n_icp, pct(n_icp, p_icp), b["teal"]),
-        ]
-        topo = n_aih
-    else:
-        etapas = [
-            ("1. Pessoas na coorte", n_pac, f"{n_pac:,}".replace(",", "."), b["navy"]),
-            ("2. Vivas após a 1ª angioplastia", n_sob, f"{n_sob:,}".replace(",", "."), b["teal"]),
-            ("3. Clopidogrel no CEAF em 3 meses", n_3m, pct(n_3m, p_3m), b["crimson"]),
-            ("4. Clopidogrel no CEAF em 12 meses", n_12m, pct(n_12m, p_12m), b["crimson"]),
-        ]
-        topo = n_pac
-    etapas = etapas[::-1]
+    def milhar(n):
+        return f"{n:,}".replace(",", ".")
 
-    fig = go.Figure(go.Bar(
-        y=[e[0] for e in etapas],
-        x=[e[1] for e in etapas],
-        orientation="h",
-        marker_color=[e[3] for e in etapas],
-        text=[e[2] for e in etapas],
-        textposition="outside",
-        cliponaxis=False,
-        hovertemplate="%{y}<br><b>%{text}</b><extra></extra>",
-        showlegend=False,
-    ))
+    # Internações: rosca (parte de um todo). Pessoas: funil que se estreita a cada etapa.
+    if p.get("etapas") == "internacoes":
+        n_sem = n_aih - n_icp
+        fig = go.Figure(go.Pie(
+            labels=["Com angioplastia", "Sem angioplastia"], values=[n_icp, n_sem], hole=0.62, sort=False,
+            direction="clockwise", rotation=0, marker=dict(colors=[b["teal"], T["sequential"]["teal"]["100"]],
+                                                           line=dict(color="#FFFFFF", width=2)),
+            text=[pct(n_icp, p_icp), pct(n_sem, 1 - p_icp)], textinfo="label+text", textposition="outside",
+            textfont=dict(size=11, color=T["text"]["light"]["primary"]),
+            hovertemplate="<b>%{label}</b><br>%{text} das internações<extra></extra>", showlegend=False))
+        fig.update_layout(_base(T, p))
+        fig.update_layout(margin=dict(l=16, r=16, t=24, b=24), xaxis=dict(visible=False), yaxis=dict(visible=False),
+                          annotations=[dict(text=f"<b>{milhar(n_aih)}</b><br>internações", x=0.5, y=0.5, showarrow=False,
+                                            font=dict(size=14, color=b["navy"]))])
+        return fig
+
+    etapas = [
+        ("1. Pessoas na coorte", n_pac, milhar(n_pac), b["navy"]),
+        ("2. Vivas após a 1ª angioplastia", n_sob, milhar(n_sob), b["teal"]),
+        ("3. Clopidogrel no CEAF em 3 meses", n_3m, pct(n_3m, p_3m), b["crimson"]),
+        ("4. Clopidogrel no CEAF em 12 meses", n_12m, pct(n_12m, p_12m), b["crimson"]),
+    ]
+    fig = go.Figure(go.Funnel(
+        y=[e[0] for e in etapas], x=[e[1] for e in etapas],
+        marker=dict(color=[e[3] for e in etapas], line=dict(width=0)),
+        connector=dict(fillcolor=T["surface"]["light"]["grid"], line=dict(color=T["surface"]["light"]["border"], width=1)),
+        text=[e[2] for e in etapas], textinfo="text", textposition=["inside", "inside", "outside", "outside"], cliponaxis=False,
+        textfont=dict(size=11, color=T["text"]["light"]["primary"]), insidetextfont=dict(size=12, color="#FFFFFF"),
+        hovertemplate="%{y}<br><b>%{text}</b><extra></extra>", showlegend=False))
     fig.update_layout(_base(T, p))
     fig.update_layout(
-        xaxis=dict(title=dict(text=p.get("eixo", "Contagem (pacientes / AIHs)")),
-                   range=[0, topo * 1.34], separatethousands=True),
-        yaxis=dict(title=""),
-        margin=dict(l=10, r=40, t=20, b=40),
-        # no celular (build.py, ajustarRotulos) o eixo alonga para os números caberem ao lado das barras
-        meta=dict(x_estreito=topo * 2.4),
+        xaxis=dict(visible=False, title=dict(text=p.get("eixo", "Pessoas"))),
+        yaxis=dict(title="", showgrid=False),
+        margin=dict(l=10, r=10, t=12, b=12),
     )
     return fig
 
@@ -635,6 +636,254 @@ def linha_horizonte(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
     return fig
 
 
+def _ic_x(g: pd.DataFrame) -> dict:
+    return dict(type="data", symmetric=False, array=(g["ic_sup"] - g["estimativa"]).to_numpy(float),
+                arrayminus=(g["estimativa"] - g["ic_inf"]).to_numpy(float), width=0, thickness=2)
+
+
+def _dims(df: pd.DataFrame, cfg: dict) -> list[str]:
+    padrao = [e for e in df["estrato_1"].unique().tolist() if e != "Total"][:1]
+    return [DIM_CHAVE.get(x, x) for x in (cfg.get("filtro_dimensao") or padrao)]
+
+
+def _vis(grupos: list[list[int]], tot: int) -> list[list[bool]]:
+    return [[i in g for i in range(tot)] for g in grupos]
+
+
+def outros_fatores(df, cfg, T) -> list[tuple[str, go.Figure]]:
+    """Painéis menores, um por fator de `outros_fatores`, na mesma escala do painel principal."""
+    figs = []
+    for x in cfg.get("outros_fatores", []):
+        dim = DIM_CHAVE.get(x, x)
+        n = int((df[(df["metrica"] == cfg.get("metrica", df["metrica"].iloc[0]))]["estrato_1"] == dim).sum()) + 1
+        sub = {**cfg, "filtro_dimensao": [x], "mapa_regiao": False, "altura": 70 + 30 * n}
+        f = pontos_dim(df, sub, T)
+        f.update_layout(margin=dict(t=22 if f.layout.annotations else 8, b=8, l=8, r=48))
+        f.update_xaxes(title=dict(text=""))
+        figs.append((dim, f))
+    return figs
+
+
+def pontos_dim(df, cfg, T):
+    """Pontos com IC, um corte por botão; o Total abre cada corte. Com `mapa_regiao: true`, o corte
+    Região vira mapas lado a lado, um por região com dado (regiões suprimidas só são citadas em nota)."""
+    if cfg.get("metrica"):
+        df = df[df["metrica"] == cfg["metrica"]]
+    fig = go.Figure(layout=_base(T, cfg))
+    tx = T["text"]["light"]
+    seq = T["sequential"]["crimson"] if cfg.get("cor_ponto") == "crimson" else T["sequential"]["teal"]
+    cor = seq["600"]
+    dims = _dims(df, cfg)
+    total = df[df["estrato_1"] == "Total"]
+    xmax = float(np.nanmax(df["ic_sup"].to_numpy(float)))
+    eixo = _eixo_valor(cfg.get("metrica", ""), "proporcao", "pct", xmax)
+    grupos, extras, rotulos = [], [], []
+    for dim in dims:
+        d = df[df["estrato_1"] == dim]
+        if dim == "Região" and cfg.get("mapa_regiao"):
+            # Só regiões com dado: cada uma em seu próprio mapa, lado a lado, da maior para a menor proporção.
+            ok = d[~d["suprimido"]].set_index("valor_1")
+            regs = ok["estimativa"].sort_values(ascending=False).index.tolist()
+            sup_regs = [r for r in C.ORDEM_REGIAO if r in d["valor_1"].tolist() and r not in regs]
+            zmin, zmax = float(ok["estimativa"].min()) - 0.15, float(ok["estimativa"].max())
+            i0 = len(fig.data)
+            larg = 1 / len(regs)
+            anots = []
+            for k, r in enumerate(regs):
+                geo_id = "geo" if k == 0 else f"geo{k + 1}"
+                ufs = [u for u, rr in C.UF_REGIAO.items() if rr == r]
+                linha_r = {**ok.loc[r].to_dict(), "valor_1": r}
+                fig.add_choropleth(geojson=_geo(), locations=ufs, z=[float(ok.loc[r, "estimativa"])] * len(ufs),
+                                   featureidkey="id", name="regiao", geo=geo_id, colorscale=[[0, seq["200"]], [1, seq["800"]]],
+                                   zmin=zmin, zmax=zmax, marker=dict(line=dict(color="#FFFFFF", width=0.8)), showscale=False,
+                                   hovertext=[_hover(linha_r)] * len(ufs), hoverinfo="text", visible=not grupos)
+                fig.layout[geo_id] = dict(domain=dict(x=[k * larg + 0.02, (k + 1) * larg - 0.02], y=[0.2, 1]),
+                                          visible=False, fitbounds="locations", projection_type="mercator",
+                                          bgcolor="rgba(0,0,0,0)")
+                anots.append(dict(x=(k + 0.5) * larg, y=0.13, xref="paper", yref="paper", showarrow=False,
+                                  text=f"<b>{_fmt(ok.loc[r, 'estimativa'], 'pct')}</b>",
+                                  font=dict(size=26, color=seq["800"])))
+                anots.append(dict(x=(k + 0.5) * larg, y=0.03, xref="paper", yref="paper", showarrow=False,
+                                  text=r, font=dict(size=13, color=tx["primary"])))
+            if sup_regs:
+                anots.append(dict(x=0, y=1.0, xref="paper", yref="paper", xanchor="left", yanchor="bottom", showarrow=False,
+                                  text=f"{' e '.join(sup_regs)}: menos de 10 pessoas (n<10), não mostrado",
+                                  font=dict(size=10, color=tx["muted"])))
+            grupos.append(list(range(i0, len(fig.data))))
+            extras.append({"xaxis.visible": False, "yaxis.visible": False, "annotations": anots})
+            rotulos.append(dim)
+            continue
+        # Categorias suprimidas (n<10) não viram linha vazia: são citadas numa nota acima do gráfico.
+        sup_nomes = d.loc[d["suprimido"], "valor_1"].tolist()
+        d = d[~d["suprimido"]]
+        cats = _ordenar(d["valor_1"].tolist(), dim, dict(zip(d["valor_1"], d["estimativa"])))
+        d = pd.concat([total, d.set_index("valor_1").loc[cats].reset_index()])
+        cats = ["Total"] + cats
+        ok = d[~d["suprimido"]]
+        nota = ([dict(x=0, y=1.0, xref="paper", yref="paper", xanchor="left", yanchor="bottom", showarrow=False,
+                      text=f"n<10, não mostrado: {', '.join(sup_nomes)}", font=dict(size=10, color=tx["muted"]))]
+                if sup_nomes else [])
+        cores = [T["brand"]["navy"] if c == "Total" else (T["special"]["sem_informacao"] if c == "Sem informação" else cor)
+                 for c in ok["valor_1"]]
+        i0 = len(fig.data)
+        fig.add_scatter(x=ok["estimativa"].to_numpy(float), y=ok["valor_1"], mode="markers", showlegend=False,
+                        marker=dict(size=12, color=cores, line=dict(color="#FFFFFF", width=1)),
+                        error_x={**_ic_x(ok), "color": tx["secondary"]},
+                        hovertext=[_hover(r) for _, r in ok.iterrows()], hoverinfo="text", visible=not grupos)
+        fig.add_scatter(x=ok["ic_sup"].to_numpy(float), y=ok["valor_1"], mode="text",
+                        text=["  " + _fmt(v, "pct") for v in ok["estimativa"]], textposition="middle right",
+                        textfont=dict(size=11, color=tx["secondary"]), hoverinfo="skip", showlegend=False,
+                        cliponaxis=False, visible=not grupos)
+        grupos.append(list(range(i0, len(fig.data))))
+        extras.append({"xaxis.visible": True, "yaxis.visible": True, "yaxis.categoryarray": cats, "annotations": nota,
+                       **{f"xaxis.{a}": b for a, b in eixo.items()}, "xaxis.range": [0, min(1.0, xmax * 1.12)],
+                       "xaxis.title.text": cfg.get("eixo", "")})
+        rotulos.append(dim)
+    e0 = extras[0]
+    fig.update_layout(annotations=e0.get("annotations", []))
+    prim = next((e for e in extras if "yaxis.categoryarray" in e), None)
+    if prim:
+        fig.update_yaxes(type="category", categoryorder="array", categoryarray=prim["yaxis.categoryarray"],
+                         autorange="reversed", showgrid=True, griddash="dot", visible=e0.get("yaxis.visible", True), automargin=True)
+        fig.update_xaxes(**{k.split(".", 1)[1]: v for k, v in prim.items() if k.startswith("xaxis.") and k.count(".") == 1 and k != "xaxis.visible"},
+                         title=dict(text=cfg.get("eixo", ""), font=dict(size=11)), visible=e0.get("xaxis.visible", True))
+    else:  # só mapas
+        fig.update_xaxes(visible=False, title=dict(text=cfg.get("eixo", "")))
+        fig.update_yaxes(visible=False)
+        fig.update_layout(margin=dict(t=28))
+    fig.update_layout(dragmode=False)
+    if len(rotulos) == 1 and prim:
+        fig.update_layout(margin=dict(t=26 if e0.get("annotations") else 12))
+    if len(rotulos) > 1:
+        fig.update_layout(updatemenus=_menu(rotulos, _vis(grupos, len(fig.data)), T, extras))
+    return fig
+
+
+def halteres(df, cfg, T):
+    """Halteres: dois pontos por categoria (uma cor por série) ligados por uma linha; a distância é o achado."""
+    cores = _cores(T)
+    tx = T["text"]["light"]
+    fig = go.Figure(layout=_base(T, cfg))
+    dims = _dims(df, cfg)
+    series = [s for s in df["valor_2"].unique().tolist() if str(s) not in ("", "nan")]
+    total = df[df["estrato_1"] == "Total"]
+    xmax = float(np.nanmax(df["ic_sup"].to_numpy(float)))
+    eixo = _eixo_valor("", "proporcao", "pct", xmax)
+    grupos, extras = [], []
+    for dim in dims:
+        d = df[df["estrato_1"] == dim]
+        cats = (["Total"] if len(total) else []) + _ordenar(d["valor_1"].unique().tolist(), dim)
+        d = pd.concat([total, d])
+        ok = d[~d["suprimido"]]
+        i0 = len(fig.data)
+        lx, ly = [], []
+        for c in cats:
+            v = ok[ok["valor_1"] == c]["estimativa"].to_numpy(float)
+            if len(v) >= 2:
+                lx += [v.min(), v.max(), None]
+                ly += [c, c, None]
+        fig.add_scatter(x=lx, y=ly, mode="lines", line=dict(color=T["surface"]["light"]["border"], width=4),
+                        hoverinfo="skip", showlegend=False, visible=not grupos)
+        for s in series:
+            g = ok[ok["valor_2"] == s]
+            c_s = cores.get(s, T["categorical"]["light"][0])
+            fig.add_scatter(x=g["estimativa"].to_numpy(float), y=g["valor_1"], mode="markers", name=s,
+                            legendgroup=s, showlegend=not grupos,
+                            marker=dict(size=12, color=c_s, line=dict(color="#FFFFFF", width=1)),
+                            error_x={**_ic_x(g), "color": c_s},
+                            hovertext=[_hover(r) for _, r in g.iterrows()], hoverinfo="text", visible=not grupos)
+            # rótulo: abaixo do menor valor e acima do maior, para não se sobreporem quando estão perto
+            menor = {c: float(ok[ok["valor_1"] == c]["estimativa"].min()) for c in g["valor_1"]}
+            baixo = [len(ok[ok["valor_1"] == c]) >= 2 and v <= menor[c] for c, v in zip(g["valor_1"], g["estimativa"])]
+            fig.add_scatter(x=g["estimativa"].to_numpy(float), y=g["valor_1"],
+                            mode="markers+text", marker=dict(size=26, opacity=0), text=[_fmt(v, "pct") for v in g["estimativa"]],
+                            textposition=["bottom center" if e else "top center" for e in baixo],
+                            textfont=dict(size=10, color=tx["secondary"]), hoverinfo="skip", showlegend=False,
+                            cliponaxis=False, visible=not grupos)
+        sup_cats = [c for c in cats if d[d["valor_1"] == c]["suprimido"].any()]
+        if sup_cats:
+            fig.add_scatter(x=[0] * len(sup_cats), y=sup_cats, mode="text", text=["n<10"] * len(sup_cats),
+                            textposition="middle right", textfont=dict(size=10, color=tx["muted"]),
+                            hovertext=["suprimido (n<10) em ao menos uma série"] * len(sup_cats), hoverinfo="text",
+                            showlegend=False, visible=not grupos)
+        grupos.append(list(range(i0, len(fig.data))))
+        extras.append({"yaxis.categoryarray": cats})
+    fig.update_yaxes(type="category", categoryorder="array", categoryarray=extras[0]["yaxis.categoryarray"],
+                     autorange="reversed", showgrid=True, griddash="dot", automargin=True)
+    fig.update_yaxes(ticklabelstandoff=10)
+    fig.update_xaxes(**eixo, range=[-xmax * 0.04, xmax * 1.1], title=dict(text=cfg.get("eixo", ""), font=dict(size=11)))
+    fig.update_layout(legend=dict(y=1.02, yanchor="bottom", x=0, xanchor="left"), margin=dict(t=36), dragmode=False)
+    if len(dims) > 1:
+        fig.update_layout(updatemenus=_menu(dims, _vis(grupos, len(fig.data)), T, extras),
+                          legend=dict(y=1.0, x=1, xanchor="right"))
+    return fig
+
+
+def linhas_categoria(df, cfg, T):
+    """Uma linha por série ao longo de categorias ordenadas (ex.: faixas de idade), com IC em cada ponto."""
+    cores = _cores(T)
+    fig = go.Figure(layout=_base(T, cfg))
+    e1 = df["estrato_1"].iloc[0]
+    cats = _ordenar(df["valor_1"].unique().tolist(), e1)
+    for s in [s for s in df["valor_2"].unique().tolist() if str(s) not in ("", "nan")]:
+        g = df[(df["valor_2"] == s) & ~df["suprimido"]].set_index("valor_1").reindex(cats).dropna(subset=["estimativa"]).reset_index()
+        c = cores.get(s, T["categorical"]["light"][0])
+        fig.add_scatter(x=g["valor_1"], y=g["estimativa"].to_numpy(float), mode="lines+markers", name=s,
+                        line=dict(color=c, width=2.5), marker=dict(size=9, color=c, line=dict(color="#FFFFFF", width=1)),
+                        error_y=dict(type="data", symmetric=False, array=(g["ic_sup"] - g["estimativa"]).to_numpy(float),
+                                     arrayminus=(g["estimativa"] - g["ic_inf"]).to_numpy(float), color=c, thickness=1.2, width=4),
+                        hovertext=[_hover(r) for _, r in g.iterrows()], hoverinfo="text")
+    sup = df[df["suprimido"]]
+    if len(sup):
+        fig.add_scatter(x=sup["valor_1"], y=[0] * len(sup), mode="text", text=["n<10"] * len(sup),
+                        textposition="top center", textfont=dict(size=10, color=T["text"]["light"]["muted"]),
+                        hoverinfo="skip", showlegend=False)
+    fig.update_xaxes(type="category", categoryorder="array", categoryarray=cats, showgrid=False)
+    fig.update_yaxes(tickformat=_fmt_pct_eixo(float(df["ic_sup"].max())), rangemode="tozero",
+                     title=dict(text=cfg.get("eixo", ""), font=dict(size=11)))
+    fig.update_layout(legend=dict(y=1.02, yanchor="bottom", x=0, xanchor="left"), margin=dict(t=36))
+    return fig
+
+
+def empilhada_100(df, cfg, T):
+    """Uma barra de 100% por dimensão (composição), todas visíveis ao mesmo tempo; o IC fica na dica."""
+    cores = _cores(T)
+    fig = go.Figure(layout=_base(T, cfg))
+    dims = _dims(df, cfg)
+    seq = T["sequential"]["teal"]
+    cat = T["categorical"]["light"]
+    for dim in dims:
+        d = df[df["estrato_1"] == dim]
+        cats = _ordenar(d["valor_1"].tolist(), dim, dict(zip(d["valor_1"], d["estimativa"])))
+        if dim == "Faixa etária":
+            pal = [seq[k] for k in ("200", "400", "500", "700", "800")]
+        elif dim == "Raça/cor":
+            pal = cat
+        else:
+            pal = [cores.get(c, cat[i % len(cat)]) for i, c in enumerate(cats)]
+        for i, c in enumerate(cats):
+            r = d[d["valor_1"] == c].iloc[0]
+            if r["suprimido"]:
+                continue
+            v = float(r["estimativa"])
+            cor_c = T["special"]["sem_informacao"] if c == "Sem informação" else pal[i % len(pal)]
+            fig.add_bar(x=[v], y=[dim], orientation="h", name=c, showlegend=False,
+                        marker=dict(color=cor_c, line=dict(color="#FFFFFF", width=1.5), cornerradius=T["layout"]["corner_radius_px"]),
+                        text=[f"{c}<br>{_fmt(v, 'pct')}" if v >= 0.09 else ""], textposition="inside",
+                        insidetextanchor="middle", textangle=0, textfont=dict(size=11),
+                        hovertext=[_hover(r)], hoverinfo="text")
+        sup = d[d["suprimido"]]
+        if len(sup):
+            fig.add_scatter(x=[1.0], y=[dim], mode="text", text=["n<10: " + ", ".join(sup["valor_1"])],
+                            textposition="middle right", textfont=dict(size=10, color=T["text"]["light"]["muted"]),
+                            hoverinfo="skip", showlegend=False, cliponaxis=False)
+    fig.update_yaxes(type="category", categoryorder="array", categoryarray=dims, autorange="reversed", showgrid=False)
+    fig.update_xaxes(tickformat=".0%", range=[0, 1], title=dict(text=cfg.get("eixo", ""), font=dict(size=11)))
+    fig.update_layout(barmode="stack", bargap=0.38, margin=dict(t=16), uniformtext=dict(minsize=9, mode="hide"))
+    return fig
+
+
 TIPOS = {"linha_ano": linha_ano, "pontos_ic": pontos_ic, "barras_h": barras_h,
          "barras_agrupadas": barras_agrupadas, "mapa_uf": mapa_uf, "funil_jornada": funil_jornada,
-         "linha_horizonte": linha_horizonte}
+         "linha_horizonte": linha_horizonte, "pontos_dim": pontos_dim, "halteres": halteres,
+         "linhas_categoria": linhas_categoria, "empilhada_100": empilhada_100}

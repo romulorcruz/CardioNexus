@@ -29,6 +29,12 @@ def _valores_tracos(fig) -> list[float]:
             if t.name != "suprimido":
                 out += list(t.z)
             continue
+        if t.type == "funnel":
+            out += list(t.x)
+            continue
+        if t.type == "pie":
+            out += [sum(t.values), t.values[list(t.labels).index("Com angioplastia")]]
+            continue
         if t.type == "bar":
             out += list(t.x if t.orientation == "h" else t.y)
         elif t.type == "scatter" and t.mode in ("markers", "lines+markers", "lines+markers+text"):
@@ -39,9 +45,16 @@ def _valores_tracos(fig) -> list[float]:
 def validar_painel(p: dict, T: dict) -> list[str]:
     erros = []
     df = pd.read_csv(C.AGREG / p["tabela"])
+    if p.get("so_serie"):
+        df = df[df["valor_2"] == p["so_serie"]]
     if p.get("metrica"):
         df = df[df["metrica"] == p["metrica"]]
     fig = TIPOS[p["grafico"]](df, p, T)
+    if p.get("outros_fatores"):
+        from src.dashboard.graficos import outros_fatores
+        for _, f in outros_fatores(df, p, T):
+            fig.add_traces(f.data)
+        p = {**p, "filtro_dimensao": list(p.get("filtro_dimensao", [])) + list(p["outros_fatores"])}
     if p["grafico"] == "funil_jornada":
         h8 = pd.read_csv(C.AGREG / "H8_persistencia.csv")
         h8_tot = h8[(h8["metrica"] == "persistencia_clop") & (h8["valor_2"] == "Total")].set_index("valor_1")
@@ -59,10 +72,10 @@ def validar_painel(p: dict, T: dict) -> list[str]:
         vistos = np.array(_valores_tracos(fig))
         if not np.allclose(sorted(vistos), sorted(esperado_funil), rtol=1e-6):
             erros.append("valores do funil divergem de K_kpis.csv / H8_persistencia.csv")
-        if not fig.layout.xaxis.title.text:
+        if not any(t.type == "pie" for t in fig.data) and not fig.layout.xaxis.title.text:
             erros.append("eixo de valor sem título")
         return erros
-    if p["grafico"] in ("barras_h",) and p.get("filtro_dimensao"):
+    if p["grafico"] in ("barras_h", "pontos_dim", "halteres", "empilhada_100") and p.get("filtro_dimensao"):
         from src.dashboard.graficos import DIM_CHAVE
         dims = [DIM_CHAVE.get(x, x) for x in p["filtro_dimensao"]]
         df = df[df["estrato_1"].isin(dims + ["Total"])]
@@ -84,6 +97,7 @@ def validar_painel(p: dict, T: dict) -> list[str]:
             erros.append(f"{len(sobram)} valor(es) no gráfico que não estão no CSV, ex.: {sobram[:3]}")
     if df["suprimido"].any():
         textos = " ".join(str(getattr(t, "text", None) or getattr(t, "hovertext", "")) for t in fig.data)
+        textos += " ".join(str(a.text) for a in fig.layout.annotations or [])
         if "n<10" not in textos:
             erros.append("há células suprimidas mas nenhum rótulo 'n<10'")
     for menu in fig.layout.updatemenus or []:
@@ -93,11 +107,12 @@ def validar_painel(p: dict, T: dict) -> list[str]:
                 if "xaxis.title.text" in b.args[1] and not CHAVES_EIXO <= ks:
                     erros.append(f"menu '{b.label}' não redefine {CHAVES_EIXO - ks}")
     if p["grafico"] != "mapa_uf":
-        tit = (fig.layout.xaxis.title.text if p["grafico"] in ("pontos_ic", "barras_h") else fig.layout.yaxis.title.text)
+        tit = (fig.layout.xaxis.title.text if p["grafico"] in ("pontos_ic", "barras_h", "pontos_dim", "halteres", "empilhada_100")
+               else fig.layout.yaxis.title.text)
         if not tit:
             erros.append("eixo de valor sem título")
     nomes = [t.name for t in fig.data if t.showlegend is not False and t.name]
-    if p["grafico"] in ("barras_agrupadas",) and len(nomes) < 2:
+    if p["grafico"] in ("barras_agrupadas", "halteres", "linhas_categoria") and len(nomes) < 2:
         erros.append("legenda com menos de 2 séries")
     return erros
 

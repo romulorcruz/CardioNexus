@@ -18,7 +18,7 @@ import yaml
 from plotly.offline import get_plotlyjs
 
 from src import config as C
-from src.dashboard.graficos import DIM_CHAVE, ROT_METRICA, TIPOS, _fmt, nomes_legiveis
+from src.dashboard.graficos import outros_fatores, DIM_CHAVE, ROT_METRICA, TIPOS, _fmt, nomes_legiveis
 
 PLOTLY_CFG = {"displaylogo": False, "responsive": True, "displayModeBar": False}
 ACHADOS_LOCAIS = C.OUT / "achados.yaml"   # frases-achado ainda não validadas (fora do Git)
@@ -148,6 +148,15 @@ section.sec{{padding:64px 0 0}}
 .foot .nota-curta{{display:flex;gap:9px;align-items:baseline;font-size:13px;line-height:1.45;color:var(--ink2);flex:1 1 320px}}
 .foot .nota-curta::before{{content:"";flex:0 0 auto;width:7px;height:7px;transform:rotate(45deg);border:2px solid var(--amber);background:var(--selo-e-bg)}}
 .vistas{{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}}
+.outros{{margin:10px 0 4px;border:1px solid var(--filete);background:var(--panel)}}
+.outros>button{{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:10px 14px;font-family:{f_mono};font-size:12.5px;color:var(--navy);display:flex;align-items:center;gap:10px;min-height:44px}}
+.outros>button::before{{content:"+";display:inline-flex;flex:0 0 18px;height:18px;align-items:center;justify-content:center;border:1px solid var(--navy);font-weight:700}}
+.outros>button[aria-expanded=true]::before{{content:"−"}}
+.outros>button span{{color:var(--ink2)}}
+.outros>button:focus-visible{{outline:2px solid var(--teal);outline-offset:2px}}
+.outros .fechado{{height:0;overflow:hidden;visibility:hidden;padding:0}}
+.outros-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:4px 22px;padding:4px 14px 12px;background:var(--bg)}}
+.outros-grid h4{{margin:10px 0 0;font-family:{f_mono};font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);font-weight:500}}
 .vista{{font-family:{f_mono};font-size:12px;min-height:30px;padding:4px 10px;border:1px solid var(--filete);background:var(--panel);color:var(--navy);cursor:pointer}}
 .vista[aria-pressed='true']{{background:var(--navy);border-color:var(--navy);color:#fff}}
 .vista:hover{{border-color:var(--navy)}}
@@ -409,8 +418,9 @@ def _chave(p: dict, df: pd.DataFrame, T: dict) -> str:
     tipos = set(df["tipo"].dropna()) if "tipo" in df else set()
     tem_ic = "ic_inf" in df and df["ic_inf"].notna().any()
     if g == "funil_jornada" and p.get("etapas") == "internacoes":
-        itens += [(f"<span class='sw bar' style='--c:{b['navy']}'></span>", "todas as internações da coorte"),
-                  (f"<span class='sw bar' style='--c:{b['teal']}'></span>", "internações com angioplastia")]
+        itens += [(f"<span class='sw bar' style='--c:{b['teal']}'></span>", "internações com angioplastia"),
+                  (f"<span class='sw bar' style='--c:{T['sequential']['teal']['100']}'></span>", "internações sem angioplastia"),
+                  ("", "no centro: total de internações da coorte")]
     elif g == "funil_jornada":
         itens += [(f"<span class='sw bar' style='--c:{b['navy']}'></span>", "pessoas da coorte"),
                   (f"<span class='sw bar' style='--c:{b['teal']}'></span>", "vivas após a 1ª angioplastia"),
@@ -422,11 +432,20 @@ def _chave(p: dict, df: pd.DataFrame, T: dict) -> str:
         itens.append((_sw_ponto(T["categorical"]["light"][2]), "ponto: mediana · traço: metade central das internações (P25–P75)"))
         if "proporcao" in tipos:
             itens.append(("<span class='sw ic'></span>", "em “Internações com UTI”, o traço é a faixa de incerteza (IC 95%)"))
+    elif g == "empilhada_100":
+        itens.append(("", "cada barra soma 100% das pessoas; a faixa de incerteza (IC 95%) aparece ao passar o mouse"))
     elif g == "mapa_uf":
         itens.append((f"<span class='sw rampa' style='--c0:{T['surface']['light']['border']};--c1:{tx['secondary']}'></span>",
                       "cor mais escura: valor mais alto (escala ao lado do mapa)"))
     elif tem_ic:
         itens.append(("<span class='sw ic'></span>", "traço: faixa de incerteza da estimativa (IC 95%)"))
+    if g == "pontos_dim" and p.get("mapa_regiao"):
+        itens.append((f"<span class='sw rampa' style='--c0:{T['sequential']['crimson']['200']};--c1:{T['sequential']['crimson']['800']}'></span>",
+                      "vista Região: um mapa por região com dado; cor mais escura, proporção mais alta"))
+    if g == "halteres":
+        itens.append((f"<span class='sw bar' style='--c:{T['surface']['light']['border']}'></span>", "linha entre os pontos: distância entre as duas medidas"))
+    if g == "pontos_dim" and "estrato_1" in df and (df["estrato_1"] == "Total").any():
+        itens.append((_sw_ponto(b["navy"]), "ponto azul-escuro: total de todos os grupos"))
     if g == "barras_h" and "estrato_1" in df and (df["estrato_1"] == "Total").any():
         itens.append(("<span class='sw total'></span>", "linha pontilhada: total de todos os grupos"))
     if "valor_1" in df and (df["valor_1"] == "Sem informação").any():
@@ -624,9 +643,21 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
                 cards.append(_card_texto(p, larg))
                 continue
             df = nomes_legiveis(pd.read_csv(C.AGREG / p["tabela"]))
+            if p.get("so_serie"):
+                df = df[df["valor_2"] == p["so_serie"]]
             fig = TIPOS[p["grafico"]](df, p, T)
             vistas = _vistas(fig, p["id"], vistas_data)
             div = pio.to_html(fig, full_html=False, include_plotlyjs=False, config=PLOTLY_CFG, div_id=f"fig_{p['id']}")
+            if p.get("outros_fatores"):
+                minis = "".join(
+                    f"<div><h4>{html.escape(nome)}</h4>"
+                    + pio.to_html(f, full_html=False, include_plotlyjs=False, config=PLOTLY_CFG, div_id=f"fig_{p['id']}_o{i}")
+                    + "</div>" for i, (nome, f) in enumerate(outros_fatores(df, p, T)))
+                nomes = " · ".join(DIM_CHAVE.get(x, x) for x in p["outros_fatores"])
+                gid = f"outros_{p['id']}"
+                div += (f"<div class='outros'><button type='button' aria-expanded='false' aria-controls='{gid}' onclick='outros(this)'>"
+                        f"Outros fatores <span>{html.escape(nomes)}</span></button>"
+                        f"<div class='outros-grid' data-fechar='1' id='{gid}'>{minis}</div></div>")
             focus_cls = " focus" if p["id"] in ("P4", "P6") else ""
             dados = df[df["metrica"] == p["metrica"]] if p.get("metrica") else df
             if p.get("filtro_metrica"):
@@ -639,8 +670,8 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
             }
             # chave de leitura: só as marcas que aparecem nos estados do gráfico (métricas e cortes do menu)
             dchave = dados
-            if p.get("filtro_dimensao") and p["grafico"] in ("barras_h", "barras_agrupadas"):
-                dims = [DIM_CHAVE.get(x, x) for x in p["filtro_dimensao"]]
+            if p.get("filtro_dimensao") and p["grafico"] in ("barras_h", "barras_agrupadas", "pontos_dim", "halteres", "empilhada_100"):
+                dims = [DIM_CHAVE.get(x, x) for x in list(p["filtro_dimensao"]) + list(p.get("outros_fatores", []))]
                 dchave = dchave[dchave["estrato_1"].isin(dims + ["Total"])]
             chave = _chave(p, dchave, T)
             # rodapé do cartão: só a ressalva que muda a leitura; o resto vai para a gaveta "Como ler"
@@ -725,6 +756,9 @@ Plotly.relayout(gd,mud);}}
 else if(!estreito&&gd._rotCurto){{gd._rotCurto=false;gd.style.height=gd._altCss;gd.parentElement.style.height=gd._altPai;var vol={{'yaxis.tickmode':'auto','yaxis.tickvals':null,'yaxis.ticktext':null,height:gd._altOriginal}};if(gd._xOriginal)vol['xaxis.range']=gd._xOriginal;Plotly.relayout(gd,vol);}}
 }});}}
 window.addEventListener('load',function(){{setTimeout(ajustarRotulos,50);}});
+// a caixa nasce aberta (o Plotly mede a largura certa) e fecha logo após o carregamento
+window.addEventListener('load',function(){{document.querySelectorAll('[data-fechar]').forEach(function(g){{g.classList.add('fechado');}});}});
+function outros(btn){{var g=document.getElementById(btn.getAttribute('aria-controls')),ab=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',ab?'true':'false');g.classList.toggle('fechado',!ab);if(ab)g.querySelectorAll('.js-plotly-plot').forEach(function(x){{Plotly.Plots.resize(x);}});}}
 var tRot;window.addEventListener('resize',function(){{clearTimeout(tRot);tRot=setTimeout(ajustarRotulos,200);}});
 (function(){{var links=document.querySelectorAll('nav.stepper a');var obs=new IntersectionObserver(function(es){{
 es.forEach(function(e){{if(e.isIntersecting){{links.forEach(function(a){{a.classList.toggle('ativo',a.dataset.sec===e.target.id)}})}}}})}},
