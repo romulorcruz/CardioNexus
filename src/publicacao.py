@@ -2,8 +2,8 @@
 
 Monta em outputs/site/ um site estático e autocontido com:
   index.html      dashboard interativo
-  narrativa.html  narrativa de uma página (outputs/entregas/B_retrato/documento_entrega_B.md)
-  metodo.html     plano analítico (wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md)
+  narrativa.html  narrativa de uma página (outputs/narrativa.md)
+  metodo.html     plano analítico (docs/METODO.md)
   dados.html      tabelas agregadas pós-supressão para download (dados/*.csv)
 
 Só sai daqui o que passa pelas travas: supressão verificada em todo CSV, dashboard validado contra
@@ -26,6 +26,7 @@ from pathlib import Path
 
 import markdown
 import pandas as pd
+import yaml
 
 from src import config as C
 from src.dashboard.build import construir
@@ -33,8 +34,8 @@ from src.dashboard.validar import main as validar_dashboard
 from src.disclosure.supressao import verificar
 
 SITE = C.OUT / "site"
-SI11 = C.RAIZ / "wiki" / "supporting_info" / "SI_11_Plano_Analitico_Rota_A.md"
-NARRATIVA = C.OUT / "entregas" / "B_retrato" / "documento_entrega_B.md"
+SI11 = C.RAIZ / "docs" / "METODO.md"
+NARRATIVA = C.OUT / "narrativa.md"
 BRANCH = "gh-pages"
 AVISO_PRELIMINAR = ("Resultados preliminares, em validação. "
                     "Dados agregados com supressão de células com n < 10.")
@@ -71,7 +72,7 @@ def checar(modo: str) -> list[str]:
     if modo == "final" and (C.OUT / "achados.yaml").exists():
         erros.append("modo final: outputs/achados.yaml ainda existe; mova as frases validadas para dashboard/paineis.yaml")
     if not NARRATIVA.exists():
-        erros.append("outputs/entregas/B_retrato/documento_entrega_B.md não encontrado")
+        erros.append("outputs/narrativa.md não encontrado")
     return erros
 
 
@@ -142,7 +143,12 @@ def _md(texto: str) -> str:
 def _dados(destino: Path) -> str:
     (destino / "dados").mkdir(parents=True, exist_ok=True)
     linhas = []
-    for f in sorted(C.AGREG.glob("*.csv")):
+    # Publica só as tabelas do dashboard (paineis.yaml + KPIs) e as descritas em DESCRICAO_CSV;
+    # sobras de camadas arquivadas (ex.: X_ceaf, X_dose) não vão para o site.
+    cfg = yaml.safe_load(C.DASH_CFG.read_text(encoding="utf-8"))
+    usadas = ({p["tabela"] for p in cfg["paineis"] if p.get("tabela")} | {"K_kpis.csv"}
+              | {f"{k}.csv" for k in DESCRICAO_CSV})
+    for f in sorted(f for f in C.AGREG.glob("*.csv") if f.name in usadas):
         shutil.copy2(f, destino / "dados" / f.name)
         n = len(pd.read_csv(f))
         desc = DESCRICAO_CSV.get(f.stem, "")
