@@ -1,4 +1,4 @@
-<h1 align="center"><img src="design/logo/cardionexus_logo.png" alt="CardioNexus" width="260"></h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="design/logo/cardionexus_logo_escuro.png"><img src="design/logo/cardionexus_logo.png" alt="CardioNexus" width="260"></picture></h1>
 
 **Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)**
 
