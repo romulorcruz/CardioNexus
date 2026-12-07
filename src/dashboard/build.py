@@ -127,22 +127,15 @@ section.sec{{padding:64px 0 0}}
 /* Moldura chanfrada de duas camadas (zero sombra) */
 .card{{position:relative;background:var(--bg);padding:20px 22px 16px;display:flex;flex-direction:column;min-width:0;--b:var(--filete);--bw:1.5px}}
 .card.focus{{--b:var(--crimson);--bw:2px}}
-.card.exp{{--b:var(--amber);--bw:1.5px;background:var(--panel)}}
 .card::before,.card::after{{content:"";position:absolute;inset:0;pointer-events:none;clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut))}}
 .card::before{{background:var(--b);z-index:0}}
 .card::after{{inset:var(--bw);background:var(--bg);z-index:0;clip-path:polygon(calc(var(--cut) - 1px) 0,100% 0,100% calc(100% - var(--cut) + 1px),calc(100% - var(--cut) + 1px) 100%,0 100%,0 calc(var(--cut) - 1px))}}
-.card.exp::after{{background:var(--panel)}}
 .card>*{{position:relative;z-index:1}}
 
 .fhead{{display:flex;align-items:center;gap:10px;margin-bottom:8px}}
 .fhead .code{{font-family:{f_mono};font-size:{sz['mono_label']}px;font-weight:600;color:var(--navy)}}
 .card.focus .fhead .code{{color:var(--crimson)}}
 .fhead .trace{{flex:1;height:1px;background:var(--filete)}}
-.selo{{font-family:{f_mono};font-size:{sz['mono_note']}px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 10px 2px 12px;
-background:linear-gradient(var(--teal),var(--teal)) left/2px 100% no-repeat,var(--selo-n-bg);color:var(--selo-n-fg);
-clip-path:polygon(0 0,100% 0,100% calc(100% - {ch['selo']}px),calc(100% - {ch['selo']}px) 100%,0 100%)}}
-.card.focus .selo{{background:linear-gradient(var(--crimson),var(--crimson)) left/2px 100% no-repeat,{T['sequential']['crimson']['100']};color:{T['sequential']['crimson']['700']}}}
-.selo.exploratorio{{background:linear-gradient(var(--amber),var(--amber)) left/2px 100% no-repeat,var(--selo-e-bg);color:var(--selo-e-fg)}}
 
 .card h3{{font-family:{f_title};font-size:{sz['finding']}px;line-height:1.25;margin:0 0 4px;font-weight:700;color:var(--navy);text-wrap:balance}}
 .card .q{{font-size:{sz['small']}px;color:var(--ink2);margin:0 0 8px}}
@@ -412,10 +405,7 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
             df = pd.read_csv(C.AGREG / p["tabela"])
             fig = TIPOS[p["grafico"]](df, p, T)
             div = pio.to_html(fig, full_html=False, include_plotlyjs=False, config=PLOTLY_CFG, div_id=f"fig_{p['id']}")
-            selo = p.get("selo", "núcleo")
-            cls = "exploratorio" if selo.startswith("explor") else "nucleo"
             focus_cls = " focus" if p["id"] in ("P4", "P6") else ""
-            exp_cls = " exp" if cls == "exploratorio" else ""
             dados = df[df["metrica"] == p["metrica"]] if p.get("metrica") else df
             drawer_data[p["id"]] = {
                 "titulo": _titulo(p["titulo"]),
@@ -425,9 +415,8 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
             }
             nota_curta = html.escape(p.get("limitacao") or p.get("nota") or "")
             cards.append(
-                f"<div class='card{exp_cls}{focus_cls}' style='grid-column:span {larg}' id='{p['id']}'>"
-                f"<div class='fhead'><span class='code'>{p['id']}</span><span class='trace'></span>"
-                f"<span class='selo {cls}'>{html.escape(selo)}</span></div>"
+                f"<div class='card{focus_cls}' style='grid-column:span {larg}' id='{p['id']}'>"
+                f"<div class='fhead'><span class='code'>{p['id']}</span><span class='trace'></span></div>"
                 f"<h3>{_titulo(p['titulo'])}</h3><p class='q'>{html.escape(p.get('pergunta', ''))}</p>{div}"
                 f"<div class='foot'><span class='nota-curta'>{nota_curta}</span>"
                 f"<button class='btn-drawer' onclick=\"openDrawer('{p['id']}')\">[ + DADOS &amp; MÉTODO ]</button></div></div>")

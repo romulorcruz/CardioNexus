@@ -40,7 +40,6 @@ Todo o conteúdo editável de cada painel vive em [`paineis.yaml`](paineis.yaml)
 |---|---|---|
 | `id` | identificador estável (usado na narrativa e no resumo) | `P4` |
 | `secao` | agrupamento visual na página | `Desfecho` |
-| `selo` | `núcleo` ou `exploratório` (exploratório ganha faixa de aviso) | `núcleo` |
 | `titulo` | **achado em uma frase** (escrito pela equipe após validar os números) | — |
 | `pergunta` | pergunta que o painel responde (subtítulo) | "Há diferença regional após padronizar?" |
 | `tabela` | arquivo de `outputs/agregados/` | `D2_letalidade_regiao.csv` |
