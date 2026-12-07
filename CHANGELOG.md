@@ -4,6 +4,23 @@ Mudanças relevantes do CardioNexus, da mais recente para a mais antiga. Formato
 
 Cada versão tem uma tag de mesmo nome no repositório. O rodapé do dashboard publicado mostra a versão que está no ar. Os commits de sincronização (`sync: …`) trazem a linha `Lab-Commit:`, que aponta para o commit de origem no repositório de trabalho.
 
+## [1.0.0] — 07/12/2026
+
+Versão de referência do projeto apresentado no Study-a-thon RWE Brasil 2026 (Time 12).
+
+### Adicionado
+- **Autores** no README, com afiliações; os mesmos três autores no `CITATION.cff`, no `LICENSE`, no rodapé do site e no pôster.
+- **Licença CC BY 4.0** para textos, figuras e design system (`LICENSES/CC-BY-4.0.txt`), ao lado da MIT para o código.
+- **README:** seção "Disponibilidade de dados e ética".
+- **THIRD_PARTY_NOTICES:** template e logos do pôster pertencem ao evento e aos apoiadores.
+
+### Alterado
+- **Pôster:** autores numerados e uma instituição por linha; o rodapé diz "Código e dashboard".
+- **README:** seis camadas no pipeline; a limitação 3 trata do viés de seleção da Nexus.
+
+### Removido
+- **Site:** o PPTX do pôster e os intermediários `poster_fatos.json` e `poster_texto.md`; fica só o PDF.
+
 ## [1.0.0-rc.3] — 07/12/2026
 
 ### Alterado
@@ -63,6 +80,7 @@ Primeira versão pública. Inclui:
 - marcos estritos de persistência pós-ICP (3, 6 e 12 meses);
 - design system v0.2.
 
+[1.0.0]: https://github.com/romulorcruz/CardioNexus/compare/v1.0.0-rc.3...v1.0.0
 [1.0.0-rc.3]: https://github.com/romulorcruz/CardioNexus/compare/v1.0.0-rc.2...v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/romulorcruz/CardioNexus/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/romulorcruz/CardioNexus/compare/v0.9.0...v1.0.0-rc.1

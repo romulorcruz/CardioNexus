@@ -4,7 +4,7 @@
 
 Projeto apresentado na 1ª edição do Study-a-thon RWE Brasil (2026, tema saúde cardiovascular). Este repositório contém o pipeline reprodutível, o dashboard e o design system. **Não contém dados**: a base Nexus Cardiometabólico é de acesso restrito aos inscritos no evento.
 
-- **Dashboard:** https://romulorcruz.github.io/CardioNexus/ (publicado após a validação dos números)
+- **Dashboard:** https://romulorcruz.github.io/CardioNexus/ (com narrativa, nota metodológica e pôster em PDF)
 - **Plano analítico:** [`docs/METODO.md`](docs/METODO.md)
 - **Versões:** o que mudou em cada versão está no [`CHANGELOG.md`](CHANGELOG.md); cada versão tem uma tag (`v0.9.0`, `v1.0.0-rc.1`, …). O rodapé do dashboard mostra a versão que está no ar.
 
