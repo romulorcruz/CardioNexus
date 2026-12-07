@@ -4,6 +4,16 @@ Mudanças relevantes do CardioNexus, da mais recente para a mais antiga. Formato
 
 Cada versão tem uma tag de mesmo nome no repositório. O rodapé do dashboard publicado mostra a versão que está no ar. Os commits de sincronização (`sync: …`) trazem a linha `Lab-Commit:`, que aponta para o commit de origem no repositório de trabalho.
 
+## [1.1.1] — 07/12/2026
+
+### Alterado
+- **Site em modo final:** sem a marcação de resultado preliminar e aberto a buscadores.
+- **Achados validados:** os títulos dos painéis e os quatro sinais da jornada, com os números conferidos contra as tabelas agregadas, passam a ficar em `dashboard/paineis.yaml`.
+- **README:** acesso ao dashboard em destaque, com atalhos para narrativa, sobre os dados e pôster, e a seção "Como usar o dashboard".
+
+### Corrigido
+- **Pôster sem link:** o PDF do pôster já ia ao site, mas nenhuma página apontava para ele; agora está no rodapé do dashboard.
+
 ## [1.1.0] — 07/12/2026
 
 Mudanças só de visualização no dashboard: números, títulos com achado e método não mudaram.
