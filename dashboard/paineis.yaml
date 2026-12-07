@@ -3,8 +3,9 @@
 #   uv run --with-requirements requirements.txt python -m src.dashboard.build
 # Regras: METODO v1.2 (análise), design/README.md (visual)
 # (o método aparece como forma, rótulo e dica, não como parágrafo). "titulo" = achado em UMA frase.
-# Este arquivo é versionado: sem contagens nem estimativas. Frases com números ficam em
-# outputs/achados.yaml (local, fora do Git) e substituem títulos e insights na geração.
+# Os títulos e insights trazem os achados VALIDADOS da v1.1.1 (agregados, com supressão n<10), conferidos
+# contra outputs/agregados/*.csv. Rascunhos novos com números ficam em outputs/achados.yaml (local, fora do Git),
+# que sobrepõe estes textos na geração; o modo final do site exige que esse rascunho não exista.
 
 meta:
   titulo: "Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)"
@@ -20,21 +21,21 @@ meta:
     T: "2022–2025; seguimento pós-alta até 12/2025 (sensibilidade 09/2025), com marcos de 3, 6 e 12 meses"
 
 # Faixa "Quatro sinais da jornada": um batimento do traçado por achado, na ordem da jornada.
-# `painel` = âncora do painel que sustenta o achado. Versão com números em outputs/achados.yaml.
+# `painel` = âncora do painel que sustenta o achado.
 insights:
   - etapa: "Internação"
     painel: P0
-    texto: "Quase metade das internações inclui angioplastia, com valor faturado mediano mais de três vezes maior que o das internações sem angioplastia."
+    texto: "Quase metade das internações (45,3%) inclui angioplastia, com valor faturado mediano de R$ 5.943, contra R$ 1.841 nas internações sem angioplastia."
   - etapa: "Território"
     painel: P4
-    texto: "Mesmo com a mesma idade e sexo, a letalidade no hospital muda entre regiões, e mais de um terço das internações acontece fora do município de residência."
+    texto: "Com a mesma idade e sexo, a letalidade no hospital é maior no Norte (2,38%) que no Sul (1,37%), e 36,1% das internações acontecem fora do município de residência."
   - etapa: "Alta + 3 meses"
     painel: P6
     foco: true
-    texto: "Após angioplastia, a maioria não tem registro de clopidogrel no Componente Especializado da Assistência Farmacêutica (CEAF) em 3 meses, com grande diferença entre regiões."
+    texto: "Após angioplastia, 78,0% não têm registro de clopidogrel no Componente Especializado da Assistência Farmacêutica (CEAF) em 3 meses, de 71,0% no Sudeste a 98,3% no Nordeste, para quem internou dentro ou fora do município de residência."
   - etapa: "12 meses"
     painel: P6b
-    texto: "A proporção com registro de clopidogrel no CEAF cai ao longo do primeiro ano após a angioplastia."
+    texto: "A proporção com registro de clopidogrel cai de 22,0% aos 3 meses para 9,8% aos 12; parte da queda reflete o fim previsto da terapia dupla após angioplastia eletiva."
 
 # `contexto` aceita marcadores preenchidos com o CSV: {ic_inf} {ic_sup} {p25} {p75} {icp_com} {icp_sem}.
 # `dica` aparece ao passar o mouse (title) e explica a medida em linguagem simples.
@@ -79,7 +80,7 @@ secoes:
 paineis:
   - id: P0
     secao: ato1
-    titulo: "Quase metade das internações por doença isquêmica do coração inclui angioplastia"
+    titulo: "Das 100.851 internações, 45,3% incluem angioplastia, com valor faturado mediano de R$ 5.943, contra R$ 1.841 sem angioplastia."
     pergunta: "Quantas internações da coorte incluem angioplastia?"
     tabela: K_kpis.csv
     grafico: funil_jornada
@@ -92,7 +93,7 @@ paineis:
 
   - id: P0b
     secao: ato1
-    titulo: "Funil da jornada: das pessoas na coorte ao registro de clopidogrel no CEAF"
+    titulo: "Das 32.208 pessoas que saíram vivas após angioplastia, 22,0% têm registro de clopidogrel no CEAF em 3 meses e 9,8% aos 12 meses."
     pergunta: "Quantas pessoas saem vivas da angioplastia e mantêm registro de clopidogrel no CEAF?"
     tabela: K_kpis.csv
     grafico: funil_jornada
@@ -106,7 +107,7 @@ paineis:
 
   - id: P1
     secao: ato2
-    titulo: "Internações por doença isquêmica do coração, por ano: aguda (angina e infarto) e crônica"
+    titulo: "As internações por angina e infarto subiram de 20.994 em 2022 para 24.575 em 2024, e as por doença isquêmica crônica do coração de 2.212 para 3.722 (+68%)."
     pergunta: "Quanto se internou e como evoluiu em 2022–2025?"
     tabela: D1_volume_ano.csv
     grafico: linha_ano
@@ -121,7 +122,7 @@ paineis:
 
   - id: P1b
     secao: ato2
-    titulo: "Valor faturado e permanência: doença isquêmica aguda e crônica do coração"
+    titulo: "Internações por doença isquêmica crônica do coração têm valor faturado mediano maior (R$ 7.399 vs. R$ 5.054) e mais uso de UTI (52,8% vs. 40,0%) que as por angina e infarto."
     pergunta: "Qual o valor faturado na tabela SUS e quanto dura uma internação?"
     tabela: D1_valor_permanencia.csv
     grafico: pontos_ic
@@ -134,7 +135,7 @@ paineis:
 
   - id: P2
     secao: ato2
-    titulo: "Perfil de quem tem doença isquêmica na coorte"
+    titulo: "A coorte é majoritariamente masculina (57,3%), concentrada entre 60 e 69 anos (35,5%) e de maioria branca (54,2%) ou parda (35,3%)."
     pergunta: "Qual o perfil por sexo, idade e raça/cor?"
     tabela: H3_perfil.csv
     grafico: empilhada_100
@@ -147,7 +148,7 @@ paineis:
 
   - id: P2b
     secao: ato2
-    titulo: "Multimorbidade e polifarmácia especializada"
+    titulo: "Um terço tem outra doença cardíaca registrada (33,6%), e mais da metade (52,6%) não tem medicamento dispensado no CEAF."
     pergunta: "Que outras condições e quantos medicamentos do CEAF acompanham a doença isquêmica?"
     tabela: H3_morbidade.csv
     grafico: barras_h
@@ -160,7 +161,7 @@ paineis:
 
   - id: P3
     secao: ato2
-    titulo: "Indicadores por UF de residência (letalidade bruta, não ajustada)"
+    titulo: "A letalidade bruta vai de 0,7% (ES) a 3,9% (TO), e o valor faturado mediano de R$ 654 (RR) a R$ 7.679 (AL)."
     pergunta: "Como letalidade e valor faturado variam entre as UF?"
     tabela: H9_uf.csv
     grafico: mapa_uf
@@ -172,7 +173,7 @@ paineis:
 
   - id: P3b
     secao: ato2
-    titulo: "Deslocamento para internação por região de residência"
+    titulo: "36,1% das internações ocorrem fora do município de residência (45,2% no Nordeste), mas só 0,4% fora da UF."
     pergunta: "Quantas internações acontecem fora do município ou da UF de residência?"
     tabela: H9_deslocamento.csv
     grafico: halteres
@@ -184,7 +185,7 @@ paineis:
 
   - id: P4
     secao: ato2
-    titulo: "Letalidade intra-hospitalar por região, bruta e padronizada"
+    titulo: "Com a mesma idade e sexo, a letalidade no hospital é maior no Norte (2,38%) e menor no Sul (1,37%)."
     pergunta: "As diferenças regionais persistem quando todas as regiões têm a mesma idade e sexo?"
     tabela: D2_letalidade_regiao.csv
     grafico: pontos_ic
@@ -197,7 +198,7 @@ paineis:
 
   - id: P4b
     secao: ato2
-    titulo: "Letalidade por faixa etária e sexo"
+    titulo: "A letalidade cresce com a idade e chega a 3,9% em mulheres de 80 anos ou mais."
     pergunta: "Quem morre mais durante a internação?"
     tabela: D2_letalidade_perfil.csv
     grafico: linhas_categoria
@@ -210,7 +211,7 @@ paineis:
 
   - id: P5
     secao: ato3
-    titulo: "Registro de APAC de clopidogrel em até 3 meses após a alta de angina ou infarto"
+    titulo: "Em até 3 meses após a alta, 18,4% têm registro de clopidogrel no CEAF, com 24,6% no Sudeste e 4,3% no Nordeste."
     pergunta: "Quem tem clopidogrel registrado no CEAF nos 3 meses após um evento agudo?"
     tabela: H9_apac.csv
     so_serie: Clopidogrel
@@ -225,7 +226,7 @@ paineis:
 
   - id: P6
     secao: ato3
-    titulo: "Angioplastia sem APAC de clopidogrel nos 3 meses seguintes"
+    titulo: "Após angioplastia, 78,0% não têm registro de clopidogrel no CEAF em 3 meses, de 71,0% no Sudeste a 98,3% no Nordeste."
     pergunta: "Quantas pessoas saem da angioplastia sem clopidogrel registrado no CEAF?"
     tabela: H8_icp.csv
     metrica: sem_clop
@@ -243,7 +244,7 @@ paineis:
 
   - id: P6b
     secao: ato3
-    titulo: "Persistência de clopidogrel no CEAF em marcos sucessivos (3, 6 e 12 meses pós-ICP)"
+    titulo: "A proporção com registro de clopidogrel cai de 22,0% aos 3 meses para 20,6% aos 6 e 9,8% aos 12; parte da queda reflete o fim previsto da terapia dupla após angioplastia eletiva."
     pergunta: "Como evolui a proporção com registro de clopidogrel ao longo do primeiro ano?"
     tabela: H8_persistencia.csv
     metrica: persistencia_clop

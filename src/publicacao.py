@@ -241,13 +241,14 @@ def montar(modo: str = "preliminar") -> Path:
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
-    construir(saida=SITE / "index.html", aviso=aviso, noindex=noindex, links_rodape=LINKS_RODAPE)
+    poster_pdf = C.OUT / "poster" / "CardioNexus_poster_A0.pdf"
+    rodape = LINKS_RODAPE + ([("Pôster (PDF)", f"poster/{poster_pdf.name}")] if poster_pdf.exists() else [])
+    construir(saida=SITE / "index.html", aviso=aviso, noindex=noindex, links_rodape=rodape)
     (SITE / "narrativa.html").write_text(_pagina("Narrativa", _narrativa(), aviso, noindex), encoding="utf-8")
     (SITE / "metodo.html").write_text(_pagina("Método", _metodo(), aviso, noindex), encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     # Só o PDF do pôster vai ao site: o PPTX traz o template e os logos do evento (editável), e
     # poster_fatos.json / poster_texto.md são intermediários do build.
-    poster_pdf = C.OUT / "poster" / "CardioNexus_poster_A0.pdf"
     if poster_pdf.exists():
         (SITE / "poster").mkdir()
         shutil.copy2(poster_pdf, SITE / "poster" / poster_pdf.name)
