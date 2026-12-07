@@ -14,7 +14,7 @@ Projeto apresentado na 1ª edição do Study-a-thon RWE Brasil (2026, tema saúd
 
 Equipe CardioNexus, Time 12 do Study-a-thon RWE Brasil 2026.
 
-- **Rômulo Emanuel Rabelo Cruz** — Centro Nacional de Pesquisa em Energia e Materiais (CNPEM), Campinas, SP, Brasil
+- **Rômulo Emanuel Rabelo Cruz** — Ilum Escola de Ciência, Centro Nacional de Pesquisa em Energia e Materiais (CNPEM), Campinas, SP, Brasil
 - **Letícia Emanuelle Rabelo Cruz** — Escola de Medicina, Universidade Tiradentes (UNIT), Aracaju, SE, Brasil
 - **Vitória Marinho Moreira** — Centro Universitário São Camilo, São Paulo, SP, Brasil
 
