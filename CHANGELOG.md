@@ -4,6 +4,15 @@ Mudanças relevantes do CardioNexus, da mais recente para a mais antiga. Formato
 
 Cada versão tem uma tag de mesmo nome no repositório. O rodapé do dashboard publicado mostra a versão que está no ar. Os commits de sincronização (`sync: …`) trazem a linha `Lab-Commit:`, que aponta para o commit de origem no repositório de trabalho.
 
+## [1.1.2] — 07/12/2026
+
+### Corrigido
+- **Faixa de números do dashboard:** o marcador de cada número fica centrado na linha vertical; as cinco colunas têm a mesma largura e o número só diminui quando a tela é estreita, sem invadir a coluna vizinha.
+
+### Alterado
+- **Pôster:** os endereços do dashboard e do código são clicáveis no PDF (o do código abre o README), com a mesma aparência de antes.
+- **README:** logo com versão para o tema escuro, botão "Abrir Dashboard Interativo", atalhos alinhados e traçado de ECG fechando a abertura.
+
 ## [1.1.1] — 07/12/2026
 
 ### Alterado
