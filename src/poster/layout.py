@@ -69,6 +69,6 @@ RETRATO = {
     "texto": (QX, 23.4, QW, 1.45),
 }
 
-REFERENCIAS = dict(h=2.25)
+REFERENCIAS = dict(y=40.8, h=2.5)  # 6 referências + 2 endereços cabem no cartão
 
 GRAFICO_GAP = {"letalidade": 35, "regiao": 35, "perfil": 30, "persistencia": 60, "volume": 45}

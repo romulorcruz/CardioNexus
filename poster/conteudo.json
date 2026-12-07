@@ -106,6 +106,9 @@
   "conclusao": "**A maioria sai da ICP sem clopidogrel registrado no CEAF, que sozinho não monitora a prevenção secundária. Um indicador de continuidade precisa integrar CEAF, Atenção Básica e Farmácia Popular.**",
 
   "referencias": {
-    "extra": "**Código e dashboard: github.com/romulorcruz/CardioNexus**"
+    "extra": [
+      "**Dashboard: romulorcruz.github.io/CardioNexus**",
+      "**Código: github.com/romulorcruz/CardioNexus**"
+    ]
   }
 }

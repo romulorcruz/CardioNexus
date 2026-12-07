@@ -171,7 +171,8 @@ def montar(saida: Path) -> dict:
     anota("7 Conclusão", t)
 
     # 8 Referências (só as citadas, na ordem de citação)
-    lista = r.lista_referencias() + [cont["referencias"]["extra"]]
+    extra = cont["referencias"]["extra"]
+    lista = r.lista_referencias() + (extra if isinstance(extra, list) else [extra])  # um endereço por linha
     posicionar(caixa["referencias"], **L.REFERENCIAS)
     escrever(caixa["referencias"], [_par(s, L.PT["referencia"], depois=1) for s in lista])
     anota("8 Referências", *lista)
