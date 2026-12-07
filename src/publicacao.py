@@ -4,7 +4,6 @@ Monta em outputs/site/ um site estático e autocontido com:
   index.html      dashboard interativo
   narrativa.html  narrativa de uma página (outputs/narrativa.md)
   metodo.html     plano analítico (docs/METODO.md)
-  dados.html      tabelas agregadas pós-supressão para download (dados/*.csv)
 
 Só sai daqui o que passa pelas travas: supressão verificada em todo CSV, dashboard validado contra
 os agregados e varredura do site sem caminhos locais nem e-mails. Nenhum dado individual,
@@ -26,7 +25,6 @@ from pathlib import Path
 
 import markdown
 import pandas as pd
-import yaml
 
 from src import config as C
 from src.dashboard.build import construir
@@ -39,29 +37,16 @@ NARRATIVA = C.OUT / "narrativa.md"
 BRANCH = "gh-pages"
 AVISO_PRELIMINAR = ("Resultados preliminares, em validação. "
                     "Dados agregados com supressão de células com n < 10.")
-LINKS = [("Dashboard", "index.html"), ("Narrativa", "narrativa.html"),
-         ("Sobre os dados", "metodo.html"), ("Dados agregados", "dados.html")]
-# Dashboard: o hero convida à história e às tabelas; o método fica no rodapé
-LINKS_HERO = [("Ler a história · 2 min", "narrativa.html"), ("Baixar tabelas", "dados.html")]
-LINKS_RODAPE = [("Narrativa", "narrativa.html"), ("Sobre os dados", "metodo.html"), ("Tabelas", "dados.html")]
+LINKS = [("Dashboard", "index.html"), ("Narrativa", "narrativa.html"), ("Sobre os dados", "metodo.html")]
+# Dashboard: o cabeçalho leva direto aos achados; a história e o método ficam no fim, em "Informações complementares".
+# As tabelas agregadas não são oferecidas para download no site.
+COMPLEMENTARES = [
+    ("Ler a história · 2 min", "narrativa.html",
+     "Narrativa de uma página: o que os resultados mostram e o que significam para pacientes, serviços e SUS."),
+    ("Sobre os dados", "metodo.html",
+     "Fonte, definição da coorte, métricas, proteção de dados e limitações do estudo."),
+]
 
-DESCRICAO_CSV = {
-    "K_kpis": "Indicadores gerais da coorte (pacientes, internações, letalidade e valor faturado mediano)",
-    "D1_volume_ano": "Volume anual de internações por subtipo de doença isquêmica (2022–2025)",
-    "D1_valor_permanencia": "Valor faturado da AIH, tempo de permanência e uso de UTI por subtipo",
-    "H3_perfil": "Perfil demográfico dos pacientes por faixa etária, sexo e raça/cor",
-    "H3_morbidade": "Multimorbidade registrada e polifarmácia especializada no CEAF",
-    "H9_uf": "Indicadores hospitalares por unidade federativa (UF) de residência",
-    "H9_deslocamento": "Proporção de internações fora do município ou da UF de residência",
-    "H9_fluxo": "Fluxo entre região de residência e região do hospital",
-    "D2_letalidade_regiao": "Letalidade intra-hospitalar bruta e padronizada por região",
-    "D2_letalidade_indice": "Letalidade na internação-índice por região",
-    "D2_letalidade_perfil": "Letalidade intra-hospitalar por faixa etária e sexo",
-    "H9_apac": "Registro de clopidogrel e atorvastatina no CEAF em até 3 meses após a alta",
-    "H8_icp": "Pacientes sem registro de clopidogrel no CEAF em 3 meses após angioplastia",
-    "H8_persistencia": "Persistência de registro de clopidogrel pós-angioplastia aos 3, 6 e 12 meses",
-    "H8_deslocamento": "Lacuna de clopidogrel pós-angioplastia em 3 meses segundo deslocamento intermunicipal",
-}
 
 
 # ------------------------------------------------------------------ travas
@@ -143,35 +128,6 @@ def _md(texto: str) -> str:
     return markdown.markdown(texto, extensions=["tables", "fenced_code", "sane_lists"])
 
 
-def _dados(destino: Path) -> str:
-    (destino / "dados").mkdir(parents=True, exist_ok=True)
-    linhas = []
-    # Publica só as tabelas do dashboard (paineis.yaml + KPIs) e as descritas em DESCRICAO_CSV;
-    # sobras de camadas arquivadas (ex.: X_ceaf, X_dose) não vão para o site.
-    cfg = yaml.safe_load(C.DASH_CFG.read_text(encoding="utf-8"))
-    usadas = ({p["tabela"] for p in cfg["paineis"] if p.get("tabela")} | {"K_kpis.csv"}
-              | {f"{k}.csv" for k in DESCRICAO_CSV})
-    for f in sorted(f for f in C.AGREG.glob("*.csv") if f.name in usadas):
-        shutil.copy2(f, destino / "dados" / f.name)
-        n = len(pd.read_csv(f))
-        desc = DESCRICAO_CSV.get(f.stem, "")
-        linhas.append(f"<tr><td><a href='dados/{f.name}' download>{f.name}</a></td><td>{html.escape(desc)}</td><td>{n}</td></tr>")
-    return (
-        "<h1>Dados agregados</h1>"
-        "<p>Tabelas agregadas que alimentam o dashboard, já com supressão primária e complementar "
-        "(numerador, denominador ou complemento menor que 10). Proporções usam intervalo de confiança "
-        "de 95% (IC 95%) de Wilson; valores e tempos de permanência usam mediana e intervalo interquartil (P25–P75).</p>"
-        "<h2>Como ler os arquivos</h2>"
-        "<ul>"
-        "<li><code>estrato_1</code>, <code>valor_1</code>, <code>estrato_2</code>, <code>valor_2</code>: variáveis de estratificação e suas categorias (por exemplo, região, sexo ou faixa etária).</li>"
-        "<li><code>numerador</code> e <code>denominador</code>: contagens observadas em cada estrato (vazios quando a célula foi suprimida).</li>"
-        "<li><code>estimativa</code>, <code>ic_inf</code>, <code>ic_sup</code> e <code>unidade</code>: medida resumida (proporção, mediana ou contagem), limites do intervalo e unidade.</li>"
-        "<li><code>suprimido</code> e <code>nota</code>: indicam se a célula foi ocultada por regra de privacidade (<code>n &lt; 10</code> ou supressão complementar) e observações metodológicas.</li>"
-        "</ul>"
-        "<h2>Tabelas disponíveis</h2>"
-        "<table><thead><tr><th>Arquivo</th><th>Conteúdo</th><th>Linhas</th></tr></thead><tbody>"
-        + "".join(linhas) + "</tbody></table>"
-    )
 
 
 def _narrativa() -> str:
@@ -180,7 +136,7 @@ def _narrativa() -> str:
 
 <h2>Pergunta e método</h2>
 <p>O Sistema de Informações Hospitalares (SIH/SUS) e o Sistema de Informações Ambulatoriais (SIA/SUS), analisados isoladamente, não mostram o percurso do paciente após a alta. Como se distribuem carga hospitalar, letalidade e acesso pós-alta entre adultos com doença isquêmica do coração (CID-10: I20–I25) no Sistema Único de Saúde (SUS) entre 2022 e 2025?</p>
-<p>O estudo descreve 125.805 pacientes e 100.851 internações da coorte Nexus Cardiometabólico, construída por vinculação determinística (<em>linkage</em>) entre SIH/SUS e SIA/SUS. A letalidade intra-hospitalar foi padronizada por faixa etária e sexo; proporções têm intervalo de confiança de 95% (IC 95%) de Wilson. O acesso pós-alta avalia sobreviventes da primeira internação aguda e pós-angioplastia coronariana — Intervenção Coronariana Percutânea (ICP) — em marcos de 3, 6 e 12 meses. Células com <code>n &lt; 10</code> receberam supressão primária e complementar. Os detalhes técnicos estão na página de <a href="metodo.html">Método</a> e as tabelas em <a href="dados.html">Dados agregados</a>.</p>
+<p>O estudo descreve 125.805 pacientes e 100.851 internações da coorte Nexus Cardiometabólico, construída por vinculação determinística (<em>linkage</em>) entre SIH/SUS e SIA/SUS. A letalidade intra-hospitalar foi padronizada por faixa etária e sexo; proporções têm intervalo de confiança de 95% (IC 95%) de Wilson. O acesso pós-alta avalia sobreviventes da primeira internação aguda e pós-angioplastia coronariana — Intervenção Coronariana Percutânea (ICP) — em marcos de 3, 6 e 12 meses. Células com <code>n &lt; 10</code> receberam supressão primária e complementar. Os detalhes técnicos estão na página <a href="metodo.html">Sobre os dados</a>.</p>
 
 <h2>Achados</h2>
 <h3>Carga hospitalar e perfil da coorte</h3>
@@ -292,10 +248,9 @@ def montar(modo: str = "preliminar") -> Path:
     if SITE.exists():
         shutil.rmtree(SITE)
     SITE.mkdir(parents=True)
-    construir(saida=SITE / "index.html", links=LINKS_HERO, aviso=aviso, noindex=noindex, links_rodape=LINKS_RODAPE)
+    construir(saida=SITE / "index.html", aviso=aviso, noindex=noindex, complementares=COMPLEMENTARES)
     (SITE / "narrativa.html").write_text(_pagina("Narrativa", _narrativa(), aviso, noindex), encoding="utf-8")
     (SITE / "metodo.html").write_text(_pagina("Método", _metodo(), aviso, noindex), encoding="utf-8")
-    (SITE / "dados.html").write_text(_pagina("Dados agregados", _dados(SITE), aviso, noindex), encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
     poster_src = C.OUT / "poster"
     if poster_src.exists():
