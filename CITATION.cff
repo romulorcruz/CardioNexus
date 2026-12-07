@@ -5,10 +5,19 @@ version: "1.0.0-rc.3"
 type: software
 authors:
   - family-names: Cruz
-    given-names: Romulo
+    given-names: Rômulo Emanuel Rabelo
+    affiliation: "Centro Nacional de Pesquisa em Energia e Materiais (CNPEM), Campinas, SP, Brasil"
+  - family-names: Cruz
+    given-names: Letícia Emanuelle Rabelo
+    affiliation: "Escola de Medicina, Universidade Tiradentes (UNIT), Aracaju, SE, Brasil"
+  - family-names: Moreira
+    given-names: Vitória Marinho
+    affiliation: "Centro Universitário São Camilo, São Paulo, SP, Brasil"
 repository-code: "https://github.com/romulorcruz/CardioNexus"
 url: "https://romulorcruz.github.io/CardioNexus/"
-license: MIT
+license:
+  - MIT
+  - CC-BY-4.0
 date-released: 2026-12-07
 keywords:
   - real-world evidence

@@ -6,10 +6,19 @@ Projeto apresentado na 1ª edição do Study-a-thon RWE Brasil (2026, tema saúd
 
 - **Dashboard:** https://romulorcruz.github.io/CardioNexus/ (publicado após a validação dos números)
 - **Plano analítico:** [`docs/METODO.md`](docs/METODO.md)
-- **Autor:** Romulo Cruz
 - **Versões:** o que mudou em cada versão está no [`CHANGELOG.md`](CHANGELOG.md); cada versão tem uma tag (`v0.9.0`, `v1.0.0-rc.1`, …). O rodapé do dashboard mostra a versão que está no ar.
 
 ---
+
+## Autores
+
+Equipe CardioNexus, Time 12 do Study-a-thon RWE Brasil 2026.
+
+- **Rômulo Emanuel Rabelo Cruz** — Centro Nacional de Pesquisa em Energia e Materiais (CNPEM), Campinas, SP, Brasil
+- **Letícia Emanuelle Rabelo Cruz** — Escola de Medicina, Universidade Tiradentes (UNIT), Aracaju, SE, Brasil
+- **Vitória Marinho Moreira** — Centro Universitário São Camilo, São Paulo, SP, Brasil
+
+Agradecimentos à organização do evento (Dasa), aos apoiadores (ABSS, Precision Data e Myralis) e à equipe de mentoria.
 
 ## Pergunta
 
@@ -34,7 +43,7 @@ Requer Python 3.11+ e [`uv`](https://docs.astral.sh/uv/).
 uv run --with-requirements requirements.txt python run_pipeline.py
 ```
 
-O pipeline tem cinco camadas, cada uma em `src/`:
+O pipeline tem seis camadas, cada uma em `src/`:
 
 | Camada | Módulo | O que faz |
 |---|---|---|
@@ -42,7 +51,7 @@ O pipeline tem cinco camadas, cada uma em `src/`:
 | 2 · Métricas | `src/metrics/` | Proporções com IC 95% de Wilson, taxas com IC de Poisson exato, mediana e IQR, padronização direta |
 | 3 · Proteção | `src/disclosure/supressao.py` | Suprime toda célula com `n < 10` e aplica supressão complementar |
 | 4 · Dashboard | `src/dashboard/` | Gera o HTML autocontido e confere cada gráfico contra a tabela agregada de origem |
-| 5 · Site | `src/publicacao.py`, `publicar_site.py` | Monta o site estático (dashboard, narrativa e método; sem download das tabelas) |
+| 5 · Site | `src/publicacao.py`, `publicar_site.py` | Monta o site estático (dashboard, narrativa, método e pôster em PDF; sem download das tabelas) |
 | 6 · Pôster | `src/poster/`, `poster/*.json` | Gera o pôster A0 sobre o template do evento (não incluído aqui), com os números lidos das tabelas agregadas |
 
 As saídas vão para `outputs/`, também fora do Git.
@@ -53,11 +62,19 @@ As saídas vão para `outputs/`, também fora do Git.
 - Toda célula com numerador, denominador ou complemento abaixo de 10 é suprimida. Quando uma única célula de um grupo é suprimida, a menor das restantes também é, para impedir o cálculo por subtração.
 - Qualquer tentativa de reidentificação é proibida.
 
+## Disponibilidade de dados e ética
+
+- Os dados são secundários, públicos na origem (DATASUS) e desidentificados pela Precision Data antes da entrega aos participantes do evento.
+- Os arquivos da base Nexus Cardiometabólico não são redistribuídos, conforme os Termos de Uso de Dados v1.0 do conjunto. O acesso é pedido à Precision Data ([precisiondata.ai](https://www.precisiondata.ai/dados/studyathon-dasa-2026.html)).
+- Só tabelas agregadas saem do pipeline, com supressão de células com menos de 10 pessoas e supressão complementar.
+- É proibida qualquer tentativa de reidentificação, inclusive por cruzamento com fontes externas (edital do Study-a-thon, item 8.3).
+- Por usar apenas dados secundários desidentificados e divulgar só resultados agregados, o estudo enquadra-se no parágrafo único do art. 1º da Resolução CNS nº 510/2016, que dispensa o registro e a avaliação pelo sistema CEP/Conep.
+
 ## Limitações
 
 1. A APAC do CEAF registra dispensação, não adesão, e não capta a Atenção Básica, o Farmácia Popular nem a farmácia privada.
 2. O óbito observado é só intra-hospitalar: a base não está ligada ao SIM.
-3. As comparações exploratórias entre usuários de clopidogrel com e sem atorvastatina estão sujeitas a confusão por indicação e gravidade.
+3. O critério de entrada da Nexus (registro na alta complexidade do SIA e no SIH) concentra a coorte no Sudeste e em serviços especializados; diferenças entre regiões também refletem esse recorte, e não só desigualdade assistencial.
 4. Os últimos meses de 2025 podem estar incompletos na origem.
 5. A Nexus não é a população brasileira: reúne quem tem registro na alta complexidade do SIA e no SIH. Os resultados são volume e proporção na coorte, nunca incidência.
 
@@ -75,5 +92,7 @@ docs/         plano analítico
 
 - Para citar este projeto, use o arquivo [`CITATION.cff`](CITATION.cff).
 - **Código:** licença MIT ([`LICENSE`](LICENSE)).
-- **Textos, figuras e design system** (exceto as fontes): CC BY 4.0.
+- **Textos, figuras e design system** (exceto as fontes): CC BY 4.0 ([`LICENSES/CC-BY-4.0.txt`](LICENSES/CC-BY-4.0.txt)).
+- **Fontes tipográficas:** SIL Open Font License 1.1, cada uma com a sua licença em `design/fonts/`.
+- **Dados:** não incluídos e não cobertos por estas licenças; seguem os Termos de Uso de Dados da Precision Data.
 - Componentes de terceiros e créditos estão em [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
