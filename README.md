@@ -1,17 +1,22 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="design/logo/cardionexus_logo_escuro.png"><img src="design/logo/cardionexus_logo.png" alt="CardioNexus" width="260"></picture></h1>
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="design/logo/cardionexus_logo_escuro.png"><img src="design/logo/cardionexus_logo.png" alt="CardioNexus" width="260"></picture></p>
 
-**Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)**
+<p align="center"><strong>Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)</strong></p>
+
+<p align="center">
+  <a href="https://romulorcruz.github.io/CardioNexus/"><img src="design/btn_abrir_dashboard.svg" alt="Abrir Dashboard Interativo →" height="56"></a>
+</p>
+
+<p align="center">
+  <a href="https://romulorcruz.github.io/CardioNexus/narrativa.html"><img src="https://img.shields.io/badge/narrativa-1_p%C3%A1gina-0C2D52?style=for-the-badge" alt="Narrativa"></a>
+  <a href="https://romulorcruz.github.io/CardioNexus/metodo.html"><img src="https://img.shields.io/badge/sobre_os_dados-m%C3%A9todo-00959F?style=for-the-badge" alt="Sobre os dados"></a>
+  <a href="https://romulorcruz.github.io/CardioNexus/poster/CardioNexus_poster_A0.pdf"><img src="https://img.shields.io/badge/p%C3%B4ster-PDF_A0-4F6275?style=for-the-badge" alt="Pôster"></a>
+</p>
+
+<p align="center"><sub>Uma página só, no navegador ou no celular, sem instalar nada. Veja <a href="#como-usar-o-dashboard">como usar o dashboard</a>.</sub></p>
+
+<p align="center"><img src="design/divisor_ecg.svg" alt="" width="100%"></p>
 
 Projeto apresentado na 1ª edição do Study-a-thon RWE Brasil (2026, tema saúde cardiovascular). Este repositório contém o pipeline reprodutível, o dashboard e o design system. **Não contém dados**: a base Nexus Cardiometabólico é de acesso restrito aos inscritos no evento.
-
-## [Abrir o dashboard →](https://romulorcruz.github.io/CardioNexus/)
-
-[![Dashboard](https://img.shields.io/badge/dashboard-abrir_no_navegador-CF1F4A?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/)
-[![Narrativa](https://img.shields.io/badge/narrativa-1_p%C3%A1gina-0C2D52?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/narrativa.html)
-[![Sobre os dados](https://img.shields.io/badge/sobre_os_dados-m%C3%A9todo-00959F?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/metodo.html)
-[![Pôster](https://img.shields.io/badge/p%C3%B4ster-PDF_A0-4F6275?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/poster/CardioNexus_poster_A0.pdf)
-
-O dashboard é uma página só, aberta em qualquer navegador e no celular, sem instalar nada. Veja abaixo [como usar o dashboard](#como-usar-o-dashboard).
 
 - **Plano analítico:** [`docs/METODO.md`](docs/METODO.md)
 - **Versões:** o que mudou em cada versão está no [`CHANGELOG.md`](CHANGELOG.md); cada versão tem uma tag (`v0.9.0`, `v1.0.0-rc.1`, …). O rodapé do dashboard mostra a versão que está no ar.

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="56" viewBox="0 0 880 56" role="img" aria-label="Traçado de eletrocardiograma">
+  <defs>
+    <linearGradient id="traco" x1="0" y1="0" x2="880" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00959F" stop-opacity="0"/>
+      <stop offset="0.18" stop-color="#00959F" stop-opacity="0.9"/>
+      <stop offset="0.5" stop-color="#CF1F4A"/>
+      <stop offset="0.82" stop-color="#00959F" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#00959F" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#traco)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"
+        d="M0 34 H150
+           c6 0 8 -6 14 -6 s8 6 14 6 H196 l5 5 l9 -33 l10 44 l7 -16 H262 c10 0 12 -9 22 -9 s12 9 22 9
+           H398
+           c6 0 8 -6 14 -6 s8 6 14 6 H444 l5 5 l9 -33 l10 44 l7 -16 H510 c10 0 12 -9 22 -9 s12 9 22 9
+           H646
+           c6 0 8 -6 14 -6 s8 6 14 6 H692 l5 5 l9 -33 l10 44 l7 -16 H758 c10 0 12 -9 22 -9 s12 9 22 9
+           H880"/>
+</svg>
