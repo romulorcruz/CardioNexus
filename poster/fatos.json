@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "descricao": "Números citados nos textos do pôster. Cada fato aponta para uma linha de outputs/agregados/<tabela>.csv (pós-supressão) e um formato. O texto em conteudo.json usa {nome_do_fato}.",
+    "formatos": {
+      "pct1": "proporção em %, 1 casa (0,7797 -> 78,0%)",
+      "pct2": "proporção em %, 2 casas",
+      "milhar": "inteiro com ponto de milhar",
+      "brl": "R$ sem centavos",
+      "ic_pct1": "ic_inf–ic_sup em %, 1 casa (77,5–78,4%)",
+      "iqr_brl": "ic_inf–ic_sup em R$ (IQR guardado em ic_inf/ic_sup)",
+      "max_dif_pp": "maior diferença absoluta, em pontos percentuais, entre duas métricas nos mesmos estratos (opcional: `estratos` restringe a estrato_1)"
+    },
+    "regra": "Um fato que caia em célula suprimida interrompe o build."
+  },
+
+  "n_pacientes":      {"tabela": "K_kpis", "filtro": {"metrica": "n_pacientes"}, "formato": "milhar"},
+  "n_pac_aih":        {"tabela": "D2_letalidade_indice", "filtro": {"metrica": "letalidade_indice", "estrato_1": "total"}, "campo": "denominador", "formato": "milhar"},
+  "n_aih":            {"tabela": "K_kpis", "filtro": {"metrica": "n_aih"}, "formato": "milhar"},
+  "prop_icp":         {"tabela": "K_kpis", "filtro": {"metrica": "prop_icp"}, "formato": "pct1"},
+  "letalidade":       {"tabela": "K_kpis", "filtro": {"metrica": "letalidade_aih"}, "formato": "pct2"},
+  "valor_icp":        {"tabela": "K_kpis", "filtro": {"metrica": "valor_mediano_icp", "valor_1": "True"}, "formato": "brl"},
+  "valor_icp_iqr":    {"tabela": "K_kpis", "filtro": {"metrica": "valor_mediano_icp", "valor_1": "True"}, "formato": "iqr_brl"},
+  "valor_sem_icp":    {"tabela": "K_kpis", "filtro": {"metrica": "valor_mediano_icp", "valor_1": "False"}, "formato": "brl"},
+  "valor_sem_icp_iqr":{"tabela": "K_kpis", "filtro": {"metrica": "valor_mediano_icp", "valor_1": "False"}, "formato": "iqr_brl"},
+
+  "fora_municipio":   {"tabela": "H9_deslocamento", "filtro": {"metrica": "deslocamento", "estrato_1": "Total", "valor_2": "Outro município"}, "formato": "pct1"},
+  "perfil_homens":    {"tabela": "H3_perfil", "filtro": {"metrica": "perfil", "estrato_1": "Sexo", "valor_1": "Masculino"}, "formato": "pct1"},
+  "perfil_60_69":     {"tabela": "H3_perfil", "filtro": {"metrica": "perfil", "estrato_1": "Faixa etária", "valor_1": "60–69"}, "formato": "pct1"},
+  "perfil_branca":    {"tabela": "H3_perfil", "filtro": {"metrica": "perfil", "estrato_1": "Raça/cor", "valor_1": "Branca"}, "formato": "pct1"},
+  "perfil_parda":     {"tabela": "H3_perfil", "filtro": {"metrica": "perfil", "estrato_1": "Raça/cor", "valor_1": "Parda"}, "formato": "pct1"},
+
+  "sem_total":     {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop", "estrato_1": "Total"}, "formato": "pct1"},
+  "sem_total_ic":     {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop", "estrato_1": "Total"}, "formato": "ic_pct1"},
+  "sem_total_num":    {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop", "estrato_1": "Total"}, "campo": "numerador", "formato": "milhar"},
+  "subcoorte_n":      {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop", "estrato_1": "Total"}, "campo": "denominador", "formato": "milhar"},
+  "sem_sudeste":      {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop", "estrato_1": "Região", "valor_1": "Sudeste"}, "formato": "pct1"},
+  "sem_nordeste":     {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop", "estrato_1": "Região", "valor_1": "Nordeste"}, "formato": "pct1"},
+  "sem_sens":         {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop_sens", "estrato_1": "Total"}, "formato": "pct1"},
+  "sem_novos":        {"tabela": "H8_icp", "filtro": {"metrica": "sem_clop_novos", "estrato_1": "Total"}, "formato": "pct1"},
+  "sens_dif_max":     {"tabela": "H8_icp", "metricas": ["sem_clop", "sem_clop_sens"], "estratos": ["Região", "Tipo de angioplastia", "Raça/cor", "Sexo", "Faixa etária"], "formato": "max_dif_pp"},
+
+  "desl_mesmo":       {"tabela": "H8_deslocamento", "filtro": {"metrica": "sem_clop_desloc", "valor_1": "Mesmo município"}, "formato": "pct1"},
+  "desl_outro":       {"tabela": "H8_deslocamento", "filtro": {"metrica": "sem_clop_desloc", "valor_1": "Outro município"}, "formato": "pct1"},
+
+  "pers_n3":          {"tabela": "H8_persistencia", "filtro": {"metrica": "persistencia_clop", "valor_1": "3 meses", "estrato_2": "Total"}, "campo": "denominador", "formato": "milhar"},
+  "pers_n6":          {"tabela": "H8_persistencia", "filtro": {"metrica": "persistencia_clop", "valor_1": "6 meses", "estrato_2": "Total"}, "campo": "denominador", "formato": "milhar"},
+  "pers_n12":         {"tabela": "H8_persistencia", "filtro": {"metrica": "persistencia_clop", "valor_1": "12 meses", "estrato_2": "Total"}, "campo": "denominador", "formato": "milhar"}
+}

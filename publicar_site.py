@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from src import config as C  # noqa: E402
 from src.publicacao import ativar_pages, checar, montar, publicar, varrer  # noqa: E402
 
 
@@ -19,6 +20,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--final", action="store_true", help="sem faixa de preliminar e indexável por buscadores")
     ap.add_argument("--publicar", action="store_true", help="envia para a branch gh-pages e ativa o Pages")
+    ap.add_argument("--repo", default=None, help="repositório do Pages (padrão: config.REPO_PAGES, o público)")
     a = ap.parse_args()
     modo = "final" if a.final else "preliminar"
     print(f"[1/3] travas ({modo}) ...")
@@ -34,9 +36,10 @@ def main() -> int:
     if not a.publicar:
         print("[3/3] não publicado (use --publicar). Para ver localmente, sirva outputs/site/.")
         return 0
-    print("[3/3] publicando na branch gh-pages ...")
-    print("      ", publicar(site, modo))
-    print("       URL:", ativar_pages())
+    repo = a.repo or C.REPO_PAGES
+    print(f"[3/3] publicando v{C.VERSAO} na branch gh-pages de {repo} ...")
+    print("      ", publicar(site, modo, repo))
+    print("       URL:", ativar_pages(repo))
     return 0
 
 

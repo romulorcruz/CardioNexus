@@ -19,13 +19,29 @@ DIM_CHAVE = {"faixa_etaria": "Faixa etária", "sexo": "Sexo", "raca_cor": "Raça
 ORDEM_NATURAL = {"Faixa etária": C.ORDEM_FAIXA, "faixa_aih": C.ORDEM_FAIXA, "Região": C.ORDEM_REGIAO,
                  "regiao_res": C.ORDEM_REGIAO, "Medicamentos no CEAF": ["Nenhum", "1", "2–4", "5 ou mais"],
                  "Polifarmácia prévia (CEAF)": ["Nenhum", "1", "2–4", "5 ou mais"],
-                 "grupo": ["10–20 mg", "40 mg", "80 mg"], "subtipo": ["I20–I24", "I25"],
+                 "grupo": ["10–20 mg", "40 mg", "80 mg"], "subtipo": ["Angina e infarto", "Isquêmica crônica"],
                  "Horizonte": ["3 meses", "6 meses", "12 meses"]}
 ROT_METRICA = {"valor": "Valor faturado da AIH (mediana, R$)", "diarias": "Permanência (mediana, diárias)",
                "uti": "Internações com UTI (%)", "letalidade": "Letalidade (%)",
                "interestadual": "Internação em outra UF (%)",
                "reint_aguda": "Reinternações agudas por 100 pessoas-mês"}
-LEGENDA = {"Padronizada": "Padronizada (idade × sexo)", "Bruta": "Bruta",
+# Nome dos subtipos de CID-10 mostrado ao leitor (as tabelas guardam o código).
+NOME_SUBTIPO = {"I20–I24": "Angina e infarto", "I25": "Isquêmica crônica"}
+
+
+def nomes_legiveis(df: pd.DataFrame) -> pd.DataFrame:
+    """Troca códigos de CID-10 por nomes nas colunas de categoria (só para exibição)."""
+    df = df.copy()
+    for c in ("valor_1", "valor_2"):
+        if c in df:
+            df[c] = df[c].replace(NOME_SUBTIPO)
+    return df
+
+
+# Rótulo curto dos botões de métrica: cabe na largura do cartão (o eixo dá o nome completo).
+ROT_BOTAO = {"valor": "Valor faturado", "diarias": "Permanência", "uti": "Com UTI", "letalidade": "Letalidade",
+             "interestadual": "Outra UF", "reint_aguda": "Reinternações"}
+LEGENDA = {"Padronizada": "Com a mesma idade e sexo (padronizada)", "Bruta": "Como observado (bruta)",
            "Principal": "Alta até 08/2025", "Sensibilidade": "Alta até 05/2025 (sensibilidade)"}
 
 
@@ -38,6 +54,7 @@ def _cores(T):
     m.update({k: cat[v - 1] for k, v in ent["sexo"].items()})
     m.update({k: cat[v - 1] for k, v in ent["cid"].items()})
     m.update({"I20–I24": cat[ent["cid"]["I20-I24"] - 1]})
+    m.update({NOME_SUBTIPO[k]: m[k] for k in NOME_SUBTIPO if k in m})
     m.update({"Clopidogrel": cat[0], "Atorvastatina": cat[2],
               "(1,1) Clopidogrel + Atorvastatina": cat[2], "(1,0) Apenas clopidogrel": cat[0],
               "Padronizada": T["brand"]["navy"], "Bruta": T["text"]["light"]["muted"],
@@ -103,7 +120,10 @@ def _hover(r: pd.Series) -> str:
     if not math.isnan(r["ic_inf"]):
         rot = "P25–P75" if r["tipo"] == "mediana" else "IC 95%"
         s += f"<br>{rot}: {_fmt(r['ic_inf'], u if r['tipo'] != 'mediana' else r['unidade'])} – {_fmt(r['ic_sup'], u if r['tipo'] != 'mediana' else r['unidade'])}"
-    if r["tipo"] == "proporcao" and not math.isnan(r["numerador"]):
+    if str(r.get("valor_2", "")) == "Padronizada":
+        # n/N brutos não reproduzem a taxa padronizada: a dica diz o que a taxa é, sem contagem
+        s += "<br>como se a região tivesse a mesma idade e sexo da coorte"
+    elif r["tipo"] == "proporcao" and not math.isnan(r["numerador"]):
         s += f"<br>{int(r['numerador']):,} / {int(r['denominador']):,}".replace(",", ".")
     if r["tipo"] == "taxa" and not math.isnan(r.get("n_pacientes", np.nan)):
         s += f"<br>eventos: {int(r['numerador']):,} · pacientes: {int(r['n_pacientes']):,}".replace(",", ".")
@@ -181,14 +201,14 @@ def linha_ano(df, cfg, T):
                         line=dict(color=c, width=2.5, dash="dash"), opacity=alpha_2025,
                         marker=dict(size=9, color="#FFFFFF", line=dict(color=c, width=2.5)),
                         hovertext=hov[-2:], hoverinfo="text", legendgroup=sub)
-        fig.add_annotation(x=anos[-1], y=y[-1], text=f" {sub}", showarrow=False, xanchor="left",
+        fig.add_annotation(x=anos[-1], y=y[-1], text=" " + str(sub).replace(" ", "<br> ", 1), showarrow=False, xanchor="left",
                            font=dict(size=11, color=c))
     anos_all = sorted(df["valor_1"].unique().tolist())
     fig.update_xaxes(tickvals=anos_all, ticktext=[str(a) for a in anos_all[:-1]] + [f"{anos_all[-1]} (parcial)"],
                      range=[min(anos_all) - 0.2, max(anos_all) + 0.6])
     fig.update_yaxes(tickformat=",.0f", rangemode="tozero",
                      title=dict(text=cfg.get("eixo", ""), font=dict(size=11)))
-    fig.update_layout(showlegend=False, margin=dict(t=16))
+    fig.update_layout(showlegend=False, margin=dict(t=16, r=84))
     return fig
 
 
@@ -235,7 +255,7 @@ def pontos_ic(df, cfg, T):
                 if iso_val is not None and not r["suprimido"] and r["tipo"] == "proporcao" and r["valor_1"] != "Total":
                     delta_pp = (float(r["estimativa"]) - iso_val) * 100
                     sinal = "+" if delta_pp >= 0 else ""
-                    ht += f"<br>isoelétrica: {sinal}{delta_pp:.2f} p.p.".replace(".", ",")
+                    ht += f"<br>diferença para o total: {sinal}{delta_pp:.2f} p.p.".replace(".", ",")
                 hov_txt.append(ht)
             fig.add_scatter(
                 x=est, y=y, mode="markers", name=LEGENDA.get(s, str(s)) if s else ROT_METRICA.get(m, m),
@@ -269,7 +289,7 @@ def pontos_ic(df, cfg, T):
     fig.update_xaxes(**{a.split(".", 1)[1]: b for a, b in e0.items() if a.startswith("xaxis.") and a != "xaxis.title.text"},
                      title=dict(text=e0["xaxis.title.text"], font=dict(size=11)), automargin=True)
     if len(metricas) > 1:
-        fig.update_layout(updatemenus=_menu([ROT_METRICA.get(m, m).split(" (")[0] for m in metricas], vis, T, extras))
+        fig.update_layout(updatemenus=_menu([ROT_BOTAO.get(m, ROT_METRICA.get(m, m).split(" (")[0]) for m in metricas], vis, T, extras))
     else:
         fig.update_layout(margin=dict(t=36), legend=dict(y=1.02, yanchor="bottom", x=0, xanchor="left"))
     return fig
@@ -467,7 +487,7 @@ def mapa_uf(df, cfg, T):
     tot = sum(n_por)
     vis = [[j // 5 == i for j in range(tot)] for i in range(len(metricas))]
     if len(metricas) > 1:
-        fig.update_layout(updatemenus=_menu([ROT_METRICA.get(m, m).split(" (")[0] for m in metricas], vis, T))
+        fig.update_layout(updatemenus=_menu([ROT_BOTAO.get(m, ROT_METRICA.get(m, m).split(" (")[0]) for m in metricas], vis, T))
     return fig
 
 
@@ -488,14 +508,25 @@ def funil_jornada(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
     n_12m = int(h8_tot.loc["12 meses", "numerador"])
     p_12m = float(h8_tot.loc["12 meses", "estimativa"])
 
-    etapas = [
-        ("1. Coorte I20–I25 (pacientes)", n_pac, f"{n_pac:,}".replace(",", "."), b["navy"]),
-        ("2. Internações isquêmicas (AIHs)", n_aih, f"{n_aih:,}".replace(",", "."), b["navy"]),
-        ("3. AIHs com angioplastia (ICP)", n_icp, f"{n_icp:,} ({p_icp*100:.1f}%)".replace(",", "."), b["teal"]),
-        ("4. Sobreviventes pós-ICP (elegíveis)", n_sob, f"{n_sob:,}".replace(",", "."), b["teal"]),
-        ("5. APAC clopidogrel em 3 meses", n_3m, f"{n_3m:,} ({p_3m*100:.1f}%)".replace(",", "."), b["crimson"]),
-        ("6. APAC clopidogrel em 12 meses", n_12m, f"{n_12m:,} ({p_12m*100:.1f}%)".replace(",", "."), b["crimson"]),
-    ][::-1]
+    def pct(n, v):
+        return f"{n:,} ({v*100:.1f}%)".replace(",", "X").replace(".", ",").replace("X", ".")
+
+    # Dois funis, um por unidade: pessoas (coorte → angioplastia → clopidogrel) e internações.
+    if p.get("etapas") == "internacoes":
+        etapas = [
+            ("Internações na coorte", n_aih, f"{n_aih:,}".replace(",", "."), b["navy"]),
+            ("Com angioplastia", n_icp, pct(n_icp, p_icp), b["teal"]),
+        ]
+        topo = n_aih
+    else:
+        etapas = [
+            ("1. Pessoas na coorte", n_pac, f"{n_pac:,}".replace(",", "."), b["navy"]),
+            ("2. Vivas após a 1ª angioplastia", n_sob, f"{n_sob:,}".replace(",", "."), b["teal"]),
+            ("3. Clopidogrel no CEAF em 3 meses", n_3m, pct(n_3m, p_3m), b["crimson"]),
+            ("4. Clopidogrel no CEAF em 12 meses", n_12m, pct(n_12m, p_12m), b["crimson"]),
+        ]
+        topo = n_pac
+    etapas = etapas[::-1]
 
     fig = go.Figure(go.Bar(
         y=[e[0] for e in etapas],
@@ -511,9 +542,11 @@ def funil_jornada(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
     fig.update_layout(_base(T, p))
     fig.update_layout(
         xaxis=dict(title=dict(text=p.get("eixo", "Contagem (pacientes / AIHs)")),
-                   range=[0, n_pac * 1.22], separatethousands=True),
+                   range=[0, topo * 1.34], separatethousands=True),
         yaxis=dict(title=""),
         margin=dict(l=10, r=40, t=20, b=40),
+        # no celular (build.py, ajustarRotulos) o eixo alonga para os números caberem ao lado das barras
+        meta=dict(x_estreito=topo * 2.4),
     )
     return fig
 
@@ -534,6 +567,7 @@ def linha_horizonte(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
     ordem_series = ["Sudeste", "Sul", "Total", "Nordeste"]
     fig = go.Figure()
     suprimidas = []
+    finais: list[tuple[float, str, str]] = []
 
     for serie in ordem_series:
         g = sub[sub["valor_2"] == serie]
@@ -545,6 +579,12 @@ def linha_horizonte(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
         is_total = serie == "Total"
         cor = cores.get(serie, T["brand"]["teal"])
         textos = [f"{v * 100:.1f}%".replace(".", ",") for v in g_ok["estimativa"]]
+        # O último marco recebe rótulo à direita, afastado dos vizinhos (ver abaixo), para não sobrepor.
+        x_ok = g_ok["valor_1"].astype(str).tolist()
+        for i, (x, v) in enumerate(zip(x_ok, g_ok["estimativa"])):
+            if x == horizontes[-1]:
+                finais.append((float(v), textos[i], cor))
+                textos[i] = ""
         fig.add_trace(go.Scatter(
             x=g_ok["valor_1"].astype(str),
             y=g_ok["estimativa"],
@@ -577,9 +617,17 @@ def linha_horizonte(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
             showlegend=True,
         ))
 
+    # Rótulos do último marco: ordenados por valor e afastados no mínimo `folga` no eixo y.
+    folga, ultimo = 0.026, None
+    for v, txt, cor in sorted(finais):
+        y = v if ultimo is None else max(v, ultimo + folga)
+        ultimo = y
+        fig.add_annotation(x=horizontes[-1], y=y, text=txt, showarrow=False, xanchor="left", xshift=12,
+                           font=dict(size=11, color=cor))
+
     fig.update_layout(_base(T, p))
     fig.update_layout(
-        xaxis=dict(title="", categoryorder="array", categoryarray=horizontes),
+        xaxis=dict(title="", categoryorder="array", categoryarray=horizontes, range=[-0.25, 2.5]),
         yaxis=dict(title=dict(text=p.get("eixo", "% com APAC de clopidogrel")),
                    tickformat=".0%", range=[0, 0.36]),
         margin=dict(l=16, r=24, t=28, b=48),

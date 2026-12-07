@@ -1,0 +1,106 @@
+{
+  "_meta": {
+    "base": "Projeto CardioNexus conforme METODO v1.2 (§1 PICOT e §1.1 mapa das entregas), AGENTS.md §1 e dashboard/paineis.yaml (jornada em 4 atos). Foco no achado pós-ICP da Entrega A (H8), com carga hospitalar (D1), letalidade (D2) e território (H9) como contexto da jornada.",
+    "titulo": "Título oficial do projeto (AGENTS.md §1; METODO §1.1), que nunca muda; subtítulo específico da Entrega A logo abaixo.",
+    "marcacao": {
+      "{fato}": "número de poster/fatos.json, formatado a partir de outputs/agregados (nunca digitar números aqui)",
+      "[@chave]": "citação de poster/referencias.bib; vira [n] pela ordem da primeira citação. Várias: [@a; @b]",
+      "**texto**": "trecho em negrito"
+    },
+    "regras": "Terminologia do AGENTS.md §5 ('volume/proporção na coorte', nunca incidência; 'valor faturado da AIH (tabela SUS; mediana e IQR)'). Linguagem do leitor (dashboard/PLANO_UX_METODO_IMPLICITO.md): 'pessoas', 'letalidade no hospital', sem nomes de arquivo ou coluna. Posição e estilo ficam em src/poster/layout.py.",
+    "resultados.elementos": "lista na ordem de leitura; tipos: subtitulo, destaque, grafico (figura de figuras.json), texto (tamanho: corpo | corpo_curto), nota. `caixa_template: true` reaproveita a caixa original de Resultados."
+  },
+
+  "cabecalho": {
+    "rotulo": "STUDY-A-THON 2026  ·  TIME 12",
+    "titulo": "Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)",
+    "subtitulo": "Desigualdade regional no registro de clopidogrel após angioplastia coronariana",
+    "autores": "Equipe CardioNexus",
+    "afiliacao": "Coorte Nexus Cardiometabólico · SIH/SUS × SIA/SUS · Study-a-thon RWE Brasil 2026"
+  },
+
+  "mensagem_principal": {
+    "rotulo": "Mensagem principal",
+    "texto": "Quase metade das internações inclui angioplastia, mas {sem_total} das pessoas saem dela sem registro de clopidogrel no CEAF em 3 meses, de {sem_sudeste} no Sudeste a {sem_nordeste} no Nordeste."
+  },
+
+  "contexto": [
+    "A doença arterial coronariana foi a principal causa de morte no Brasil em 2019 [@oliveira2024estatistica]. Depois de uma angioplastia (ICP) com stent, interromper a dupla antiagregação aumenta o risco de trombose, infarto e óbito [@grines2007prevention; @redfors2022dapt].",
+    "No SUS, parte do clopidogrel é retirada pelo CEAF, com registro em APAC. Como internações (SIH) e ambulatório (SIA) são bases separadas, o que acontece depois da alta costuma ficar invisível."
+  ],
+
+  "pergunta": {
+    "texto": "**No SUS, quem interna e onde, quem morre no hospital e quem tem clopidogrel registrado depois da alta?**",
+    "picot": [
+      ["P", "adultos com doença isquêmica do coração (CID-10: I20–I25)"],
+      ["I", "região, sexo, idade, raça/cor; após ICP, tipo e deslocamento"],
+      ["C", "entre os estratos de cada característica"],
+      ["O", "internações, valor faturado, letalidade, clopidogrel no CEAF"],
+      ["T", "2022–2025, com seguimento após a alta até dez/2025"]
+    ]
+  },
+
+  "metodos": [
+    "**Fonte.** Coorte Nexus Cardiometabólico: linkage determinístico SIH × SIA no nível da pessoa, 2022–2025, dados públicos desidentificados [@oliveira2026nexus].",
+    "**Coorte.** Adultos com doença isquêmica do coração: {n_pacientes} pessoas ({n_pac_aih} com internação; as demais só com registros no SIA) e {n_aih} internações, cada AIH contada uma vez. Após ICP: {subcoorte_n} pessoas com alta viva até 31/08/2025, seguidas até 31/12/2025.",
+    "**Medidas.** Letalidade no hospital, bruta e padronizada por idade e sexo. Após ICP, nenhuma APAC de clopidogrel no CEAF do mês da alta a 3 meses depois, e persistência aos 6 e 12 meses.",
+    "**Análise.** Descritiva, com IC 95% de Wilson. Sensibilidade: alta até 31/05/2025 e exclusão de usuários prévios.",
+    "**Proteção.** Células com n < 10 suprimidas, com supressão complementar. Relato guiado pelo RECORD-PE [@langan2018recordpe]."
+  ],
+
+  "resultados": {
+    "elementos": [
+      {"id": "t_letalidade", "tipo": "subtitulo", "texto": "Letalidade no hospital por região, padronizada por idade e sexo"},
+      {"id": "letalidade", "tipo": "grafico", "figura": "letalidade"},
+
+      {"id": "destaque", "tipo": "destaque", "valor": "{sem_total}",
+       "rotulo": "sem registro de clopidogrel no CEAF em 3 meses após a ICP",
+       "detalhes": ["{sem_total_num} de {subcoorte_n} pessoas", "IC 95% {sem_total_ic}"]},
+      {"id": "t_regiao", "tipo": "subtitulo", "texto": "Sem registro em 3 meses, por região de residência"},
+      {"id": "regiao", "tipo": "grafico", "figura": "regiao"},
+      {"id": "regiao_nota", "tipo": "nota", "paragrafos": ["Norte e Centro-Oeste suprimidos (n < 10)."]},
+      {"id": "t_perfil", "tipo": "subtitulo", "texto": "Sem registro em 3 meses, por perfil da pessoa e da ICP"},
+      {"id": "perfil", "tipo": "grafico", "figura": "perfil"},
+
+      {"id": "t_persistencia", "tipo": "subtitulo", "texto": "Com registro de clopidogrel aos 3, 6 e 12 meses da alta"},
+      {"id": "persistencia", "tipo": "grafico", "figura": "persistencia"},
+      {"id": "persistencia_nota", "tipo": "nota", "paragrafos": ["Denominador: quem tinha seguimento até o marco ({pers_n3}, {pers_n6} e {pers_n12} pessoas)."]},
+
+      {"id": "fecho", "tipo": "texto", "caixa_template": true, "paragrafos": [
+        "**Robustez.** Com alta até mai/2025: {sem_sens}. Sem usuários prévios: {sem_novos}. Os estratos mudaram no máximo {sens_dif_max} ponto percentual.",
+        "**Deslocamento.** {fora_municipio} das internações ocorrem fora do município de residência. Sem registro: {desl_outro} entre quem internou em outro município e {desl_mesmo} no próprio."
+      ]}
+    ]
+  },
+
+  "retrato": {
+    "kpis": [
+      {"valor": "{n_pacientes}", "rotulo": "pessoas na coorte"},
+      {"valor": "{n_aih}", "rotulo": "internações (AIH)"},
+      {"valor": "{prop_icp}", "rotulo": "internações com ICP"},
+      {"valor": "{letalidade}", "rotulo": "letalidade no hospital", "destaque": true}
+    ],
+    "valor": {
+      "titulo": "Valor faturado da AIH (tabela SUS; mediana e IQR)",
+      "itens": [
+        {"valor": "{valor_icp}", "rotulo": "com ICP", "detalhe": "IQR {valor_icp_iqr}"},
+        {"valor": "{valor_sem_icp}", "rotulo": "sem ICP", "detalhe": "IQR {valor_sem_icp_iqr}"}
+      ]
+    },
+    "paragrafos": [
+      "**Quem são:** {perfil_homens} homens; {perfil_60_69} entre 60 e 69 anos; {perfil_branca} brancos e {perfil_parda} pardos."
+    ],
+    "nota": "Volume e proporção na coorte, não incidência; últimos meses de 2025 podem estar incompletos."
+  },
+
+  "discussao": [
+    "**Registro não é uso:** a APAC não capta Atenção Básica, Farmácia Popular nem rede privada, então a proporção sem registro é um limite superior da falta de tratamento.",
+    "O gradiente regional pode refletir o elenco estadual do CEAF. Parte da queda aos 12 meses é o fim previsto da terapia dupla após ICP eletiva [@levine2016dapt]. Só há óbitos no hospital (sem SIM). Estudo descritivo, sem leitura causal."
+  ],
+
+  "conclusao": "**A maioria sai da ICP sem clopidogrel registrado no CEAF, que sozinho não monitora a prevenção secundária. Um indicador de continuidade precisa integrar CEAF, Atenção Básica e Farmácia Popular.**",
+
+  "referencias": {
+    "extra": "**Código e tabelas: github.com/romulorcruz/CardioNexus**"
+  }
+}

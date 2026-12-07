@@ -1,12 +1,17 @@
 # Registro de conteúdo do dashboard CardioNexus — Jornada Única em 4 Atos.
 # Edite aqui títulos, perguntas, gráficos, filtros e tamanhos; depois rode:
 #   uv run --with-requirements requirements.txt python -m src.dashboard.build
-# Regras: SI_11 v1.2 (análise) e design/README.md (visual). "titulo" = achado em UMA frase.
-# Frases com números ainda não validadas ficam em outputs/achados.yaml (local, fora do Git).
+# Regras: METODO v1.2 (análise), design/README.md (visual)
+# (o método aparece como forma, rótulo e dica, não como parágrafo). "titulo" = achado em UMA frase.
+# Este arquivo é versionado: sem contagens nem estimativas. Frases com números ficam em
+# outputs/achados.yaml (local, fora do Git) e substituem títulos e insights na geração.
 
 meta:
-  titulo: "Evidência de Mundo Real em Doença Isquêmica do Coração no SUS (2022–2025): Carga Hospitalar, Desigualdades Regionais e Trajetórias Assistenciais Longitudinais na Coorte Nexus"
+  titulo: "Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)"
   subtitulo: "Coorte Nexus Cardiometabólico · Study-a-thon RWE Brasil 2026 · Equipe CardioNexus"
+  # Pergunta do estudo: linha própria abaixo do título oficial (o título NÃO muda; o H1 é sempre `titulo`).
+  # O PICOT completo fica na página de método.
+  pergunta: "Entre adultos com doença isquêmica do coração no SUS (2022–2025), quem interna e onde, quem morre no hospital e quem tem clopidogrel registrado depois da alta?"
   picot:
     P: "Adultos (≥ 18 anos) da coorte Nexus com doença isquêmica do coração (I20–I25) entre 2022 e 2025"
     I: "Território, sexo, idade, raça/cor e ano; após angioplastia (ICP), tipo de ICP, deslocamento intermunicipal e polifarmácia prévia no CEAF"
@@ -14,68 +19,109 @@ meta:
     O: "Internações (AIH), diárias, UTI, valor faturado da AIH (tabela SUS), letalidade intra-hospitalar, deslocamento e registro de APAC no CEAF aos 3, 6 e 12 meses"
     T: "2022–2025; seguimento pós-alta até 12/2025 (sensibilidade 09/2025), com marcos de 3, 6 e 12 meses"
 
+# Faixa "Quatro sinais da jornada": um batimento do traçado por achado, na ordem da jornada.
+# `painel` = âncora do painel que sustenta o achado. Versão com números em outputs/achados.yaml.
 insights:
-  - "Quase metade das AIHs isquêmicas envolve angioplastia (ICP), com valor faturado mediano mais de três vezes maior que internações sem ICP."
-  - "Internações agudas (I20–I24) cresceram até 2024, com desigualdade regional e etária persistente na letalidade intra-hospitalar mesmo após padronização."
-  - "Mais de um terço das internações ocorre fora do município de residência, e após ICP a maioria não registra APAC de clopidogrel no CEAF aos 3 meses."
-  - "A persistência de clopidogrel no CEAF cai aos 12 meses, expondo uma lacuna crítica na transição hospital–ambulatório no SUS."
+  - etapa: "Internação"
+    painel: P0
+    texto: "Quase metade das internações inclui angioplastia, com valor faturado mediano mais de três vezes maior que o das internações sem angioplastia."
+  - etapa: "Território"
+    painel: P4
+    texto: "Mesmo com a mesma idade e sexo, a letalidade no hospital muda entre regiões, e mais de um terço das internações acontece fora do município de residência."
+  - etapa: "Alta + 3 meses"
+    painel: P6
+    foco: true
+    texto: "Após angioplastia, a maioria não tem registro de clopidogrel no Componente Especializado da Assistência Farmacêutica (CEAF) em 3 meses, com grande diferença entre regiões."
+  - etapa: "12 meses"
+    painel: P6b
+    texto: "A proporção com registro de clopidogrel no CEAF cai ao longo do primeiro ano após a angioplastia."
 
+# `contexto` aceita marcadores preenchidos com o CSV: {ic_inf} {ic_sup} {p25} {p75} {icp_com} {icp_sem}.
+# `dica` aparece ao passar o mouse (title) e explica a medida em linguagem simples.
 kpis:
-  - {id: K1, metrica: n_pacientes, rotulo: "pacientes na coorte", formato: inteiro, contexto: "adultos com I20–I25, 2022–2025"}
-  - {id: K2, metrica: n_aih, rotulo: "internações isquêmicas (AIH)", formato: inteiro, contexto: "AIH distintas no SIH"}
-  - {id: K3, metrica: letalidade_aih, rotulo: "letalidade intra-hospitalar (por AIH)", formato: pct}
-  - {id: K4, metrica: valor_mediano, rotulo: "valor faturado mediano da AIH (tabela SUS)", formato: brl}
-  - {id: K5, metrica: prop_icp, rotulo: "AIHs com angioplastia (ICP)", formato: pct, contexto: "mediana R$ 5.943 vs. R$ 1.841 sem ICP"}
+  - {id: K1, metrica: n_pacientes, rotulo: "pessoas na coorte", formato: inteiro,
+     contexto: "adultos com doença isquêmica do coração (CID-10: I20–I25), com ou sem internação",
+     dica: "Inclui pessoas acompanhadas só no ambulatório, sem internação no período; por isso há mais pessoas que internações. Doença isquêmica do coração: CID-10 I20 a I25."}
+  - {id: K2, metrica: n_aih, rotulo: "internações (AIH)", formato: inteiro,
+     contexto: "Autorização de Internação Hospitalar, cada uma contada uma vez",
+     dica: "Internações de 2022 a 2025. Volume na coorte, não incidência na população."}
+  - {id: K3, metrica: letalidade_aih, rotulo: "letalidade no hospital (por internação)", formato: pct,
+     contexto: "só óbitos durante a internação",
+     dica: "Provavelmente entre {ic_inf} e {ic_sup} (IC 95%). Inclui quem morreu na primeira internação da coorte. Mortes depois da alta não aparecem nesta base, e quem morre no primeiro registro de doença do coração não chega a entrar na coorte."}
+  - {id: K4, metrica: valor_mediano, rotulo: "valor faturado mediano da AIH (tabela SUS)", formato: brl,
+     contexto: "metade das internações entre {p25} e {p75}",
+     dica: "Mediana e IQR (P25–P75). Valor faturado segue a tabela SUS; não é o custo do hospital."}
+  - {id: K5, metrica: prop_icp, rotulo: "internações com angioplastia (intervenção coronariana percutânea, ICP)", formato: pct,
+     contexto: "valor mediano {icp_com} com ICP × {icp_sem} sem",
+     dica: "Provavelmente entre {ic_inf} e {ic_sup} (IC 95%)."}
 
+# `apoio` = frase curta sob o título do ato, dizendo quem está incluído (sem números).
 secoes:
   - id: ato1
     titulo: "Ato 1 · Funil da Jornada"
     curto: "Funil da Jornada"
-    denominador: "Denominador: Coorte I20–I25 completa (125.805 pacientes; 100.851 AIHs) → Subcoorte pós-ICP (32.208 sobreviventes)"
+    apoio: "Duas contagens: internações (quantas incluem angioplastia) e pessoas (quantas saem vivas da angioplastia e têm clopidogrel registrado no CEAF)."
   - id: ato2
     titulo: "Ato 2 · Hospital e Território"
     curto: "Hospital e Território"
-    denominador: "Denominador: Coorte I20–I25 completa (125.805 pacientes; 100.851 AIHs, incluindo óbitos na internação-índice)"
+    apoio: "Todas as internações da coorte, incluindo quem morreu na primeira delas. Só entra na coorte quem tem dois registros de doença do coração com 3 meses ou mais de intervalo."
   - id: ato3
     titulo: "Ato 3 · Paradoxo Pós-Alta"
     curto: "Paradoxo Pós-Alta"
-    denominador: "Denominador: Sobreviventes à alta até 08/2025 (seguimento até 12/2025; sensibilidade 05/2025 até 09/2025)"
+    apoio: "Quem saiu vivo do hospital, acompanhado nos meses seguintes à alta."
   - id: ato4
     titulo: "Ato 4 · Impacto para o SUS e Limitações"
     curto: "Impacto SUS"
-    denominador: "Síntese translacional, 6 limitações obrigatórias (SI_11 §9) e próximos passos"
+    apoio: "O que muda para pacientes, serviços e SUS, e o que estes dados não mostram."
 
+# `nota` vai para a gaveta "Como ler este gráfico" (quem está aqui, como ler a marca).
+# `limitacao` aparece no rodapé do cartão: só a ressalva que muda a leitura, em uma linha.
 paineis:
   - id: P0
     secao: ato1
-    titulo: "Funil da jornada assistencial: da internação isquêmica à continuidade no CEAF"
-    pergunta: "Quantos pacientes chegam à angioplastia e mantêm registro de clopidogrel no CEAF?"
+    titulo: "Quase metade das internações por doença isquêmica do coração inclui angioplastia"
+    pergunta: "Quantas internações da coorte incluem angioplastia?"
     tabela: K_kpis.csv
     grafico: funil_jornada
-    eixo: "Contagem (pacientes / AIHs)"
-    largura: 12
-    altura: 320
-    nota: "Conecta K_kpis.csv (coorte, AIHs, ICP) e H8_persistencia.csv (sobreviventes pós-ICP e APAC de clopidogrel em 3m e 12m)."
-    limitacao: "Apenas dispensação no CEAF (APAC); não captura Atenção Básica nem farmácia privada."
+    etapas: internacoes
+    eixo: "Internações"
+    largura: 5
+    altura: 260
+    nota: "Todas as internações da coorte, cada uma contada uma vez pelo número da AIH. Uma pessoa pode ter várias internações."
+    limitacao: "Volume na coorte, não incidência na população."
+
+  - id: P0b
+    secao: ato1
+    titulo: "Funil da jornada: das pessoas na coorte ao registro de clopidogrel no CEAF"
+    pergunta: "Quantas pessoas saem vivas da angioplastia e mantêm registro de clopidogrel no CEAF?"
+    tabela: K_kpis.csv
+    grafico: funil_jornada
+    etapas: pessoas
+    eixo: "Pessoas"
+    largura: 7
+    altura: 260
+    nota: "Etapa 1: todas as pessoas da coorte, inclusive quem só teve atendimento ambulatorial. Etapas 2 a 4: pessoas que saíram vivas da primeira angioplastia, acompanhadas por 3 e por 12 meses."
+    legenda_texto: "Percentuais das etapas 3 e 4: em relação às pessoas vivas após a 1ª angioplastia."
+    limitacao: "Registro de retirada no CEAF; não inclui Atenção Básica, Farmácia Popular nem farmácia privada."
 
   - id: P1
     secao: ato2
-    titulo: "Volume de internações isquêmicas por ano e subtipo"
+    titulo: "Internações por doença isquêmica do coração, por ano: aguda (angina e infarto) e crônica"
     pergunta: "Quanto se internou e como evoluiu em 2022–2025?"
     tabela: D1_volume_ano.csv
     grafico: linha_ano
-    eixo: "Internações (AIH)"
+    eixo: "Internações na coorte"
     x: valor_1
     serie: valor_2
     cor_por: cid
     largura: 7
     altura: 340
-    nota: "Unidade: AIH (internação deduplicada por atendimento_id). Volume na coorte, não incidência."
-    limitacao: "Últimos meses de 2025 possivelmente incompletos (trecho tracejado)."
+    nota: "Cada internação contada uma vez, pelo número da AIH. O trecho tracejado marca 2025, cujos últimos meses ainda estão incompletos."
+    limitacao: "Volume na coorte, não incidência na população."
 
   - id: P1b
     secao: ato2
-    titulo: "Valor faturado e permanência por subtipo"
+    titulo: "Valor faturado e permanência: doença isquêmica aguda e crônica do coração"
     pergunta: "Qual o valor faturado na tabela SUS e quanto dura uma internação?"
     tabela: D1_valor_permanencia.csv
     grafico: pontos_ic
@@ -83,8 +129,8 @@ paineis:
     cor_por: cid
     largura: 5
     altura: 340
-    nota: "Mediana e intervalo interquartil (P25–P75). Valor faturado (tabela SUS), não custo."
-    limitacao: "Valor reflete o procedimento faturado, não o custo real do hospital."
+    nota: "Ponto: mediana. Traço: metade central das internações (P25–P75). Para a proporção com UTI, o traço é a faixa de incerteza (IC 95%)."
+    limitacao: "Valor faturado da AIH (tabela SUS), não o custo do hospital."
 
   - id: P2
     secao: ato2
@@ -92,12 +138,12 @@ paineis:
     pergunta: "Qual o perfil por sexo, idade e raça/cor?"
     tabela: H3_perfil.csv
     grafico: barras_h
-    eixo: "% dos pacientes"
+    eixo: "% das pessoas"
     filtro_dimensao: [faixa_etaria, sexo, raca_cor]
     largura: 6
     altura: 360
-    nota: "Unidade: paciente (coorte completa). IC 95% de Wilson."
-    limitacao: "Raça/cor com preenchimento variável; 'Sem informação' mantido como categoria."
+    nota: "Percentual das pessoas da coorte. O traço em cada barra mostra a faixa de incerteza (IC 95%)."
+    limitacao: "Raça/cor com preenchimento variável; 'Sem informação' aparece em cinza."
 
   - id: P2b
     secao: ato2
@@ -105,12 +151,12 @@ paineis:
     pergunta: "Que outras condições e quantos medicamentos do CEAF acompanham a doença isquêmica?"
     tabela: H3_morbidade.csv
     grafico: barras_h
-    eixo: "% dos pacientes"
+    eixo: "% das pessoas"
     filtro_dimensao: [condicao, polifarmacia]
     largura: 6
     altura: 360
-    nota: "Condições registradas em 2022–2025 (podem ser posteriores ao 1º evento). Polifarmácia = medicamentos distintos na APAC (CEAF)."
-    limitacao: "Medicamentos da Atenção Básica não são observáveis."
+    nota: "Condições registradas entre 2022 e 2025, que podem ser posteriores ao primeiro evento. Medicamentos: remédios diferentes retirados no CEAF."
+    limitacao: "Medicamentos da Atenção Básica não aparecem nesta base."
 
   - id: P3
     secao: ato2
@@ -121,8 +167,8 @@ paineis:
     filtro_metrica: [letalidade, valor]
     largura: 7
     altura: 540
-    nota: "Razões, nunca volume. UF com n < 10 hachurada. Letalidade bruta por AIH."
-    limitacao: "A cobertura do linkage concentra-se no Sudeste; comparar com cautela."
+    nota: "Letalidade observada (bruta), por internação, e valor faturado mediano por UF de residência. UF com menos de 10 casos aparece em cinza, com 'n<10'."
+    limitacao: "Só óbitos no hospital; a coorte se concentra no Sudeste. Para comparar regiões com a mesma idade e sexo, veja P4."
 
   - id: P3b
     secao: ato2
@@ -134,21 +180,20 @@ paineis:
     cor_por: deslocamento
     largura: 5
     altura: 540
-    nota: "Unidade: AIH. Município comparado por nome normalizado + UF; UF do hospital ausente excluída."
-    limitacao: "Município da instituição vem por nome; pode haver divergência de grafia residual."
+    nota: "Município do hospital comparado ao de residência pelo nome e pela UF; internações sem UF do hospital ficam de fora. Grafias diferentes podem gerar pequenas divergências."
 
   - id: P4
     secao: ato2
     titulo: "Letalidade intra-hospitalar por região, bruta e padronizada"
-    pergunta: "As diferenças regionais persistem após padronizar por idade e sexo?"
+    pergunta: "As diferenças regionais persistem quando todas as regiões têm a mesma idade e sexo?"
     tabela: D2_letalidade_regiao.csv
     grafico: pontos_ic
-    eixo: "Letalidade intra-hospitalar"
+    eixo: "Letalidade no hospital"
     cor_por: tipo
     largura: 7
     altura: 360
-    nota: "Unidade: AIH. Padronização direta por faixa etária × sexo (padrão: todas as AIH da coorte). IC 95%."
-    limitacao: "Apenas óbito intra-hospitalar (sem SIM). Não é ranking de qualidade."
+    nota: "Ponto vazado: como observado. Ponto cheio: como se todas as regiões tivessem a mesma distribuição de idade e sexo da coorte. Traço: faixa de incerteza (IC 95%)."
+    limitacao: "Só óbitos no hospital. Diferenças entre regiões não medem a qualidade do serviço."
 
   - id: P4b
     secao: ato2
@@ -156,53 +201,53 @@ paineis:
     pergunta: "Quem morre mais durante a internação?"
     tabela: D2_letalidade_perfil.csv
     grafico: barras_agrupadas
-    eixo: "Letalidade intra-hospitalar"
+    eixo: "Letalidade no hospital"
     cor_por: sexo
     largura: 5
     altura: 360
-    nota: "Unidade: AIH. Bruta, IC 95% de Wilson."
-    limitacao: "Padronização não aplicada neste recorte; risco de confundimento por idade/sexo entre estratos."
+    nota: "Letalidade observada por internação, em cada faixa de idade e sexo. Traço: faixa de incerteza (IC 95%)."
+    limitacao: "Só óbitos durante a internação."
 
   - id: P5
     secao: ato3
     titulo: "Registro de APAC de clopidogrel e atorvastatina em até 3 meses após a alta"
-    pergunta: "Quem chega à terapia do Componente Especializado após um evento agudo?"
+    pergunta: "Quem tem clopidogrel e atorvastatina registrados no CEAF nos 3 meses após um evento agudo?"
     tabela: H9_apac.csv
     grafico: barras_agrupadas
-    eixo: "% com APAC em até 3 meses"
+    eixo: "% com registro no CEAF em até 3 meses"
     filtro_dimensao: [regiao, sexo, faixa_etaria, raca_cor]
     cor_por: farmaco
     largura: 12
     altura: 380
-    nota: "Subcoorte pós-alta: 1ª internação aguda (I20–I24), alta viva até 08/2025. Janela: mês da alta a +3."
-    limitacao: "Janela fixa de 3 meses pós-alta; não captura dispensações na Atenção Básica nem na farmácia privada."
+    nota: "Pessoas que saíram vivas da primeira internação por angina ou infarto até agosto de 2025. O registro é contado do mês da alta até 3 meses depois."
+    limitacao: "Registro de retirada no CEAF; não inclui Atenção Básica, Farmácia Popular nem farmácia privada."
 
   - id: P6
     secao: ato3
     titulo: "Angioplastia sem APAC de clopidogrel nos 3 meses seguintes"
-    pergunta: "Quantos pacientes saem da angioplastia sem clopidogrel registrado no CEAF?"
+    pergunta: "Quantas pessoas saem da angioplastia sem clopidogrel registrado no CEAF?"
     tabela: H8_icp.csv
     metrica: sem_clop
     grafico: barras_h
-    eixo: "% sem APAC de clopidogrel"
+    eixo: "% sem registro no CEAF"
     filtro_dimensao: [regiao, sexo, faixa_etaria, raca_cor, tipo_icp, polifarmacia_pre]
     largura: 12
     altura: 360
-    nota: "Subcoorte pós-ICP: 1ª internação isquêmica com angioplastia (sp_procrea), alta viva até 08/2025. A lacuna em 3 meses é alta tanto entre quem interna no mesmo município (77,1%) quanto fora dele (79,3%), indicando déficit sistêmico de registro no CEAF."
-    limitacao: "Mede ausência de registro no CEAF pós-ICP, não interrupção clínica do antiagregante."
+    nota: "Pessoas que saíram vivas da primeira internação com angioplastia até agosto de 2025, acompanhadas do mês da alta até 3 meses depois. A lacuna é alta tanto para quem internou no próprio município quanto para quem internou em outro."
+    limitacao: "Sem registro no CEAF não quer dizer que a pessoa parou o remédio."
 
   - id: P6b
     secao: ato3
     titulo: "Persistência de clopidogrel no CEAF em marcos sucessivos (3, 6 e 12 meses pós-ICP)"
-    pergunta: "Como evolui a proporção com APAC de clopidogrel em marcos sucessivos ao longo do primeiro ano?"
+    pergunta: "Como evolui a proporção com registro de clopidogrel ao longo do primeiro ano?"
     tabela: H8_persistencia.csv
     metrica: persistencia_clop
     grafico: linha_horizonte
-    eixo: "% com APAC de clopidogrel"
+    eixo: "% com registro no CEAF"
     largura: 12
     altura: 380
-    nota: "Persistência em marcos sucessivos (0–3m, 4–6m e 10–12m) com denominadores aninhados por elegibilidade temporal (3m: 32.208; 6m: 30.540; 12m: 26.277)."
-    limitacao: "Norte e Centro-Oeste suprimidos (n < 10) em estratos regionais. Parte da queda entre 6 e 12 meses pode refletir término programado de DAPT (6 meses) em ICP eletiva, diferentemente da SCA (12 meses)."
+    nota: "Cada marco olha uma janela: até 3 meses, do 4º ao 6º mês e do 10º ao 12º mês após a alta. Entram em cada marco só as pessoas acompanhadas por tempo suficiente."
+    limitacao: "Norte e Centro-Oeste não aparecem: menos de 10 pessoas em cada marco (n<10). Parte da queda entre 6 e 12 meses reflete o fim previsto da terapia dupla após angioplastia eletiva (6 meses), mais curta que após um evento agudo (12 meses)."
 
   - id: Q1
     secao: ato4
@@ -217,27 +262,27 @@ paineis:
       - rotulo: "Serviços e SUS"
         texto: "A distribuição da letalidade por região e idade orienta a revisão da linha de cuidado de urgência e da capacidade regional."
       - rotulo: "Prevenção secundária"
-        texto: "Exige integrar o CEAF (clopidogrel Grupo 2) à Atenção Básica e ao Farmácia Popular (AAS e estatinas), garantindo continuidade da dupla antiagregação pós-ICP."
+        texto: "Exige integrar o CEAF (clopidogrel) à Atenção Básica e ao Farmácia Popular (ácido acetilsalicílico e estatinas), para apoiar a continuidade da dupla antiagregação após angioplastia."
   - id: Q2
     secao: ato4
     grafico: texto
     rotulo: "Limitações"
     estilo: alerta
-    titulo: "Limites dos dados administrativos (SI_11 §9)"
+    titulo: "O que estes dados não mostram"
     largura: 4
     texto:
-      - rotulo: "1. CEAF"
-        texto: "Os registros refletem dispensação na alta complexidade, não adesão ao tratamento nem uso na Atenção Básica ou rede privada."
-      - rotulo: "2. Óbito"
-        texto: "Os óbitos observados restringem-se ao ambiente intra-hospitalar (sem linkage com o SIM)."
-      - rotulo: "3. Fim de 2025"
-        texto: "Os meses finais de 2025 podem apresentar incompletude na origem."
-      - rotulo: "4. Denominador"
-        texto: "Volumes e proporções referem-se à coorte vinculada, sem base populacional (não é incidência)."
-      - rotulo: "5. Entrada na coorte"
-        texto: "Exige dois registros com 3 meses ou mais de intervalo: quem morre no primeiro evento fica fora."
-      - rotulo: "6. Epigenética e genótipo"
-        texto: "A base não mede epigenética nem genótipo; idade, diabetes e IMC são modificadores clínicos."
+      - rotulo: "Registro não é uso"
+        texto: "A retirada registrada no CEAF não mostra se a pessoa tomou o remédio, nem inclui Atenção Básica, Farmácia Popular ou farmácia privada."
+      - rotulo: "Óbito só no hospital"
+        texto: "Mortes depois da alta não aparecem nesta base."
+      - rotulo: "Fim de 2025"
+        texto: "Os últimos meses ainda estão incompletos (trecho tracejado nos gráficos)."
+      - rotulo: "Coorte, não população"
+        texto: "Os números valem para a coorte vinculada, concentrada no Sudeste; não são incidência."
+      - rotulo: "Quem entra na coorte"
+        texto: "São precisos dois registros com 3 meses ou mais de intervalo. Quem morre no primeiro registro, sem outro antes, fica fora; quem já tinha registro anterior e morre na internação entra. Por isso a letalidade observada tende a ser menor."
+      - rotulo: "Valor não é custo"
+        texto: "O valor faturado segue a tabela SUS, não o gasto real do hospital."
   - id: Q3
     secao: ato4
     grafico: texto
@@ -247,10 +292,10 @@ paineis:
     largura: 4
     texto:
       - rotulo: "SIM"
-        texto: "Ligar a coorte ao SIM para incluir óbitos fora do hospital."
+        texto: "Ligar a coorte ao Sistema de Informações sobre Mortalidade para incluir óbitos fora do hospital."
       - rotulo: "Farmácia Popular e Atenção Básica"
-        texto: "Ligar a essas bases para medir a cobertura real da prevenção secundária."
+        texto: "Ligar a essas bases para medir a cobertura registrada da prevenção secundária no SUS."
       - rotulo: "Elenco do CEAF"
         texto: "Mapear o elenco do CEAF por UF e avaliar incorporação de alternativas."
       - rotulo: "Hipótese farmacogenética"
-        texto: "A ausência de ticagrelor e prasugrel no CEAF motiva investigar variantes em CYP2C19 (CPIC) em estudos futuros."
+        texto: "A base não mede genótipo nem epigenética. A ausência de ticagrelor e prasugrel no CEAF motiva investigar variantes em CYP2C19 em estudos futuros."

@@ -93,7 +93,7 @@ A cor é atribuída pelo **papel do dado**, herdado da divisão da logo.
 | Fundo | `#FFFFFF` | `#0F1720` |
 | Painel recuado | `#F5F8FB` (dashboard) · `#F3F6F9` (exploração) | `#16212D` |
 | Borda / grade | `#E3E8EE` / `#E9EEF3` · filete v0.2 `#D5DDE5` | `#26333F` / `#1F2B37` |
-| Texto primário / secundário / discreto | `#0C2D52` / `#4F6275` / `#7A8A99` | `#EAF1F7` / `#A9B8C6` / `#7D8D9C` |
+| Texto primário / secundário / discreto | `#0C2D52` / `#4F6275` / `#5F6F7F` | `#EAF1F7` / `#A9B8C6` / `#7D8D9C` |
 
 O texto **nunca** usa a cor de uma série; a cor identifica pela marca ao lado. Exceções: o valor do achado-foco e o número de um KPI de desfecho podem usar carmim.
 
@@ -329,7 +329,7 @@ Comando de screenshot com o Edge headless:
 
 - Identidade nunca depende só da cor: legenda para ≥ 2 séries, rótulo direto para ≤ 4, tabela de dados por painel.
 - O carmim marca desfecho, mas sempre vem com rótulo e número; não é o único sinal.
-- Contraste: texto primário e secundário ≥ 4,5:1 sobre o branco. O texto discreto (`#7A8A99`) fica só em notas e metadados.
+- Contraste: texto primário e secundário ≥ 4,5:1 sobre o branco. O texto discreto (`#5F6F7F`, 5,2:1 sobre o branco) também passa de 4,5:1 e é a cor dos rótulos de eixo; antes era `#7A8A99` (3,6:1), trocado em 07/12/2026 por falhar no contraste.
 - Foco de teclado visível em todo controle; respeitar `prefers-reduced-motion` (o pulso só anima quando permitido).
 - Texto alternativo por gráfico; tabela de dados em `<details>`.
 

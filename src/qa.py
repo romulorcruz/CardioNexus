@@ -1,4 +1,4 @@
-"""Verificações de qualidade (SI_11 §8). Grava outputs/qa_relatorio.md (local, fora do Git)."""
+"""Verificações de qualidade (METODO §8). Grava outputs/qa_relatorio.md (local, fora do Git)."""
 from __future__ import annotations
 
 import duckdb

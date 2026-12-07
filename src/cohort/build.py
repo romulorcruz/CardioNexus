@@ -1,4 +1,4 @@
-"""Camada 1 — Coorte (SI_11 §2–§3). Lê data/raw e grava tabelas linha a linha em data/processed.
+"""Camada 1 — Coorte (METODO §2–§3). Lê data/raw e grava tabelas linha a linha em data/processed.
 
 Saídas (local, fora do Git):
   paciente.parquet          1 linha por paciente do universo U

@@ -1,4 +1,4 @@
-"""Camada 2 — Métricas por painel (SI_11 §4). Cada função devolve linhas no contrato do SI_11 §7.
+"""Camada 2 — Métricas por painel (METODO §4). Cada função devolve linhas no contrato do METODO §7.
 
 `gerar()` calcula tudo, aplica a supressão (camada 3) e grava outputs/agregados/<tabela>.csv.
 """
@@ -101,7 +101,8 @@ def h9_fluxo(d) -> list[dict]:
     out = []
     for r, g in aih.groupby("regiao_res"):
         n = len(g)
-        for h, k in g["regiao_hosp"].value_counts().items():
+        # ordem estável (contagem decrescente, depois nome): o CSV sai idêntico a cada execução
+        for h, k in g["regiao_hosp"].value_counts().sort_index().sort_values(ascending=False, kind="stable").items():
             from src.metrics.estat import wilson
             p, li, ls = wilson(int(k), n)
             out.append(linha("P3b", "fluxo", "regiao_res", r, "regiao_hosp", h, int(k), n, p, li, ls, "AIH", "proporcao"))

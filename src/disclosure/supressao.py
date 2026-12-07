@@ -1,4 +1,4 @@
-"""Camada 3 — Proteção de divulgação (SI_11 §6).
+"""Camada 3 — Proteção de divulgação (METODO §6).
 
 Primária: suprime estimativa quando denominador < N, numerador < N ou (denominador − numerador) < N
 (proporções); eventos < N (taxas); n < N (medianas); contagem < N (contagens).

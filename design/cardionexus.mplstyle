@@ -32,8 +32,8 @@ grid.linewidth     : 0.6
 grid.linestyle     : -
 axes.axisbelow     : True
 
-xtick.color        : 7A8A99
-ytick.color        : 7A8A99
+xtick.color        : 5F6F7F
+ytick.color        : 5F6F7F
 xtick.direction    : out
 ytick.direction    : out
 xtick.top          : False

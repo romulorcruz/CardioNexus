@@ -46,14 +46,16 @@ def validar_painel(p: dict, T: dict) -> list[str]:
         h8 = pd.read_csv(C.AGREG / "H8_persistencia.csv")
         h8_tot = h8[(h8["metrica"] == "persistencia_clop") & (h8["valor_2"] == "Total")].set_index("valor_1")
         k_idx = df.set_index("metrica")
-        esperado_funil = np.array([
-            float(k_idx.loc["n_pacientes", "estimativa"]),
-            float(k_idx.loc["n_aih", "estimativa"]),
-            float(k_idx.loc["prop_icp", "numerador"]),
-            float(h8_tot.loc["3 meses", "denominador"]),
-            float(h8_tot.loc["3 meses", "numerador"]),
-            float(h8_tot.loc["12 meses", "numerador"]),
-        ])
+        if p.get("etapas") == "internacoes":
+            esperado_funil = np.array([float(k_idx.loc["n_aih", "estimativa"]),
+                                       float(k_idx.loc["prop_icp", "numerador"])])
+        else:
+            esperado_funil = np.array([
+                float(k_idx.loc["n_pacientes", "estimativa"]),
+                float(h8_tot.loc["3 meses", "denominador"]),
+                float(h8_tot.loc["3 meses", "numerador"]),
+                float(h8_tot.loc["12 meses", "numerador"]),
+            ])
         vistos = np.array(_valores_tracos(fig))
         if not np.allclose(sorted(vistos), sorted(esperado_funil), rtol=1e-6):
             erros.append("valores do funil divergem de K_kpis.csv / H8_persistencia.csv")

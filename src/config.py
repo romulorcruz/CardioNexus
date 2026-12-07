@@ -11,6 +11,14 @@ DASH_CFG = RAIZ / "dashboard" / "paineis.yaml"
 TOKENS = RAIZ / "design" / "tokens.json"
 LOGO = RAIZ / "design" / "logo" / "cardionexus_logo.png"
 SIMBOLO = RAIZ / "design" / "logo" / "cardionexus_simbolo.png"
+POSTER_CFG = RAIZ / "poster"  # conteudo.json, fatos.json, figuras.json, referencias.bib, template
+POSTER_TEMPLATE = POSTER_CFG / "Study-a-thon 2026 - Template de poster.pptx"
+
+# Versão do produto (SemVer). Aparece no rodapé do dashboard e do site; a tag de mesmo nome marca o repositório público.
+VERSAO = (RAIZ / "VERSION").read_text(encoding="utf-8").strip() if (RAIZ / "VERSION").exists() else "dev"
+# Único repositório que publica o GitHub Pages (é o link citado nas Entregas A e B).
+REPO_PAGES = "romulorcruz/CardioNexus"
+POSTER_OUT = OUT / "poster"
 
 N_MIN = 10  # supressão: células com n < 10
 

@@ -10,7 +10,7 @@ author: Equipe CardioNexus
 
 # Supporting Information 11 — Plano Analítico da Rota A
 
-> **Fonte única de verdade operacional** para o pipeline `src/`, para o dashboard e para os textos das Entregas A e B. Não contém contagens: números só existem em `outputs/` (local, fora do Git até validação) e em `wiki/secrets/`.
+> **Fonte única de verdade operacional** para o pipeline `src/`, para o dashboard e para os textos das Entregas A e B. Não contém contagens: números só existem em `outputs/` (local, fora do Git até validação) e em notas locais.
 
 ## 0. Autoridade (quem decide o quê)
 | Questão | Fonte que decide | Observação |
@@ -37,7 +37,7 @@ Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
 ### 1.1 Mapa das entregas
 | Entrega | Recorte | Título | PICOT |
 |---|---|---|---|
-| **Projeto** (dashboard, documentação) | Rota A completa (`D1`, `D2`, `H3`, `H8`, `H9`); camada exploratória `X.a`/`X.b` arquivada | *Evidência de Mundo Real em Doença Isquêmica do Coração no SUS (2022–2025): Carga Hospitalar, Desigualdades Regionais e Trajetórias Assistenciais Longitudinais na Coorte Nexus* | Tabela acima |
+| **Projeto** (dashboard, documentação) | Rota A completa (`D1`, `D2`, `H3`, `H8`, `H9`); camada exploratória `X.a`/`X.b` arquivada | *Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)* | Tabela acima |
 | **Entrega A · Evidência** | Pergunta **H8** (subcoorte pós-ICP) | Título oficial do projeto, com subtítulo específico: *Desigualdade regional no registro de clopidogrel após angioplastia coronariana no SUS (2022–2025)* | **P** sobreviventes à alta de internação isquêmica com angioplastia; **I** região de residência (e, secundariamente, raça/cor, sexo, idade, tipo de angioplastia, deslocamento intermunicipal); **C** Sudeste (e brancos, homens, 18–49 anos, angioplastia primária, mesmo município); **O** nenhuma APAC de clopidogrel do mês da alta até +3 meses (`H8.a`), persistência aos 3/6/12 meses (`H8.c`) e lacuna por deslocamento (`H8.d`); **T** 3, 6 e 12 meses após a alta, seguimento até 12/2025 (sens. 09/2025). `D1` (incluindo ponte ICP) e `D2` entram como contexto |
 | **Entrega B · Retrato** | Rota A completa | Título oficial | Tabela acima; narrativa de 1 página + dashboard |
 
@@ -129,7 +129,7 @@ Colunas: `painel, metrica, estrato_1, valor_1, estrato_2, valor_2, numerador, de
 ## 10. Decisões que resolvem inconsistências anteriores
 | Ponto | Decisão |
 |---|---|
-| SI_11 inexistente | Este documento passa a ser a fonte operacional |
+| METODO inexistente | Este documento passa a ser a fonte operacional |
 | H8 com redação causal (`SI_08`) | Núcleo = proporção sem APAC após ICP; associação com reinternação **não** é feita no núcleo |
 | H9 com modelos e SIM/CNES (`SI_09`) | Núcleo descritivo (proporções com IC); SIM/CNES fora de escopo |
 | "Marco antes de 12/2025" ambíguo | Alta ≤ 31/08/2025 e seguimento até 31/12/2025; sensibilidade alta ≤ 31/05/2025 e seguimento até 30/09/2025 |

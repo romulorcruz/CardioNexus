@@ -1,6 +1,6 @@
 # Dashboard CardioNexus — Planejamento Executivo e Arquitetura (Entrega B)
 
-> Documento para **auditar, modificar e reescrever** o conteúdo dos painéis, **redimensionar** o layout e revisar a **engenharia** do dashboard. As regras analíticas estão em [`wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md`](../wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md); as visuais em [`design/README.md`](../design/README.md).
+> Documento para **auditar, modificar e reescrever** o conteúdo dos painéis, **redimensionar** o layout e revisar a **engenharia** do dashboard. As regras analíticas estão em [`docs/METODO.md`](../docs/METODO.md); as visuais em [`design/README.md`](../design/README.md).
 
 ## 1. Requisitos (edital) → decisões
 | Requisito do edital (itens 1.5, 5.1 e 6.1) | Decisão |
@@ -50,8 +50,9 @@ Todo o conteúdo editável de cada painel vive em [`paineis.yaml`](paineis.yaml)
 | `altura` | altura em px | `360` |
 | `eixo` | título do eixo de valor (unidade explícita) | `"% das internações"` |
 | `escala` | `log` quando os valores do painel variam mais de 10x | `log` |
-| `nota` | unidade, período, bruta/padronizada (recolhida em "Método e dados") | — |
-| `limitacao` | limitação principal do painel (recolhida em "Método e dados") | — |
+| `nota` | quem está incluído e como ler a marca, em linguagem simples (gaveta "Como ler este gráfico") | — |
+| `limitacao` | a ressalva que muda a leitura, em uma linha (rodapé do cartão, com ◇) | — |
+| `legenda_texto` | item extra da chave de leitura sob o gráfico (ex.: significado dos códigos CID). As demais marcas (traço de incerteza, hachura `n<10`, "Sem informação", linha do total, tracejado de 2025, cores do funil) entram sozinhas, a partir dos dados | `"I20–I24: angina e infarto · I25: doença isquêmica crônica"` |
 
 `paineis.yaml` guarda títulos sem números. As frases-achado com números ainda não validadas ficam em `outputs/achados.yaml` (local, fora do Git) e substituem os títulos na geração; depois de validadas, passam para `paineis.yaml`. Cada geração roda `src/dashboard/validar.py`, que confere todo gráfico contra o CSV de origem (estimativas, células suprimidas, formato do eixo em cada estado do menu, títulos de eixo e legendas).
 
@@ -76,14 +77,14 @@ Novo tipo = nova função em `graficos.py` registrada no dicionário `TIPOS`; ne
 | 1 | Ato 1 · Funil da Jornada | `P0` funil 125.805 → 100.851 → 45.727 → 32.208 → 22,0% → 16,4% | 12 |
 | 2 | Ato 2 · Hospital e Território | `P1` · `P1b` (7·5), `P2` · `P2b` (6·6), `P3` · `P3b` (7·5), `P4` · `P4b` (7·5) | 12 |
 | 3 | Ato 3 · Paradoxo Pós-Alta | `P5` (12), `P6` (12), `P6b` cascata 3/6/12m · `P6c` deslocamento × lacuna (6·6) | 12 |
-| 4 | Ato 4 · Impacto SUS e Limitações | `Q1` implicações · `Q2` 6 limitações (SI_11 §9) · `Q3` próximos passos | 4 · 4 · 4 |
+| 4 | Ato 4 · Impacto SUS e Limitações | `Q1` implicações · `Q2` 6 limitações (METODO §9) · `Q3` próximos passos | 4 · 4 · 4 |
 | 5 | Rodapé | PICOT (sem clopidogrel × atorvastatina), método, fontes, reprodutibilidade | 12 |
 
 **Redimensionar:** mudar `largura`/`altura` no YAML; abaixo de 900 px a grade colapsa para 1 coluna (CSS). Tipografia do dashboard = tokens × `dashboard_scale` (1,6).
 
 ## 6. Interatividade e proteção de divulgação
 - Filtros implementados como **menus no próprio gráfico** (Plotly `updatemenus`): cada opção já é uma série pré-calculada e suprimida; nada é recalculado no navegador.
-- **Máximo de dois estratos simultâneos** por série (região × um filtro), conforme SI_11 §6, para impedir recuperar células suprimidas por subtração.
+- **Máximo de dois estratos simultâneos** por série (região × um filtro), conforme METODO §6, para impedir recuperar células suprimidas por subtração.
 - Dica por marca: estimativa, IC 95%, numerador/denominador (apenas se ≥ 10) e aviso "suprimido (n<10)".
 - Sem dados individuais, sem chamadas de rede, sem cookies.
 
@@ -103,7 +104,7 @@ Texto final em `outputs/entregas/B_retrato/documento_entrega_B.md` (local; o mod
 
 ## 9. Fluxo de auditoria e revisão
 1. Rodar `run_pipeline.py` → conferir `outputs/qa_relatorio.md` (todas as verificações `OK`).
-2. Revisar `outputs/agregados/` (números) contra o funil em `wiki/secrets/`.
+2. Revisar `outputs/agregados/` (números) contra o funil de seleção (notas locais, fora do Git).
 3. Escrever `titulo` (achado) de cada painel no YAML; regenerar.
 4. Abrir o HTML, conferir cada painel com o checklist do design system (§5 do `design/README.md`).
 5. Exportar PDF de captura (Imprimir → Salvar como PDF) como reserva.
@@ -113,7 +114,7 @@ Modo escuro com alternância; exportação PNG por painel; filtro por UF no mosa
 
 ## Publicação (GitHub Pages)
 
-O site público tem quatro páginas: dashboard (`index.html`), narrativa, método (SI_11 renderizado) e dados agregados (CSVs pós-supressão para download). Ele é montado em `outputs/site/` e enviado para a branch `gh-pages`, que guarda só esses arquivos e tem histórico próprio. O repositório (código, wiki, PDFs, dados) continua privado; apenas o conteúdo da `gh-pages` é servido.
+O site público tem quatro páginas: dashboard (`index.html`), narrativa, método (METODO renderizado) e dados agregados (CSVs pós-supressão para download). Ele é montado em `outputs/site/` e enviado para a branch `gh-pages`, que guarda só esses arquivos e tem histórico próprio. O repositório (código, wiki, PDFs, dados) continua privado; apenas o conteúdo da `gh-pages` é servido.
 
 ```
 uv run --with-requirements requirements.txt python -I run_pipeline.py

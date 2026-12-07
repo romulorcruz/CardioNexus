@@ -1,0 +1,95 @@
+{
+  "_meta": {
+    "descricao": "Gráficos nativos do pôster (editáveis no PowerPoint). Cada categoria aponta para uma linha de outputs/agregados/<tabela>.csv; o rótulo de dado é a própria estimativa formatada. Posição e tamanho ficam em src/poster/layout.py.",
+    "tipos": {
+      "barras_h": "barras horizontais, uma série",
+      "colunas": "colunas verticais, uma série",
+      "colunas_empilhadas": "colunas empilhadas, uma série por item de `series`"
+    },
+    "cores": "nomes de src/poster/layout.py:CORES (cores do tema do template)",
+    "regra": "Categoria suprimida interrompe o build; use `nota` para declarar a supressão."
+  },
+
+  "letalidade": {
+    "tipo": "barras_h",
+    "tabela": "D2_letalidade_regiao",
+    "filtro": {"metrica": "letalidade", "estrato_1": "regiao_res", "valor_2": "Padronizada"},
+    "categorias": [
+      {"rotulo": "Norte", "valor_1": "Norte", "cor": "vermelho"},
+      {"rotulo": "Nordeste", "valor_1": "Nordeste"},
+      {"rotulo": "Centro-Oeste", "valor_1": "Centro-Oeste"},
+      {"rotulo": "Sudeste (ref.)", "valor_1": "Sudeste"},
+      {"rotulo": "Sul", "valor_1": "Sul"}
+    ],
+    "cor": "navy",
+    "formato": "pct2",
+    "vmax": 0.031
+  },
+
+  "regiao": {
+    "tipo": "barras_h",
+    "tabela": "H8_icp",
+    "filtro": {"metrica": "sem_clop", "estrato_1": "Região"},
+    "categorias": [
+      {"rotulo": "Sudeste (ref.)", "valor_1": "Sudeste"},
+      {"rotulo": "Sul", "valor_1": "Sul"},
+      {"rotulo": "Nordeste", "valor_1": "Nordeste", "cor": "vermelho"}
+    ],
+    "cor": "navy",
+    "formato": "pct1",
+    "vmax": 1.2
+  },
+
+  "perfil": {
+    "tipo": "barras_h",
+    "tabela": "H8_icp",
+    "filtro": {"metrica": "sem_clop"},
+    "categorias": [
+      {"rotulo": "ICP primária", "estrato_1": "Tipo de angioplastia", "valor_1": "Primária", "cor": "navy"},
+      {"rotulo": "ICP eletiva/outras", "estrato_1": "Tipo de angioplastia", "valor_1": "Eletiva/outras", "cor": "navy"},
+      {"rotulo": "Branca", "estrato_1": "Raça/cor", "valor_1": "Branca", "cor": "azul"},
+      {"rotulo": "Preta", "estrato_1": "Raça/cor", "valor_1": "Preta", "cor": "azul"},
+      {"rotulo": "Parda", "estrato_1": "Raça/cor", "valor_1": "Parda", "cor": "azul"},
+      {"rotulo": "Homens", "estrato_1": "Sexo", "valor_1": "Masculino", "cor": "navy"},
+      {"rotulo": "Mulheres", "estrato_1": "Sexo", "valor_1": "Feminino", "cor": "navy"},
+      {"rotulo": "18–49 anos", "estrato_1": "Faixa etária", "valor_1": "18–49", "cor": "azul"},
+      {"rotulo": "50–59 anos", "estrato_1": "Faixa etária", "valor_1": "50–59", "cor": "azul"},
+      {"rotulo": "60–69 anos", "estrato_1": "Faixa etária", "valor_1": "60–69", "cor": "azul"},
+      {"rotulo": "70–79 anos", "estrato_1": "Faixa etária", "valor_1": "70–79", "cor": "azul"},
+      {"rotulo": "80 anos ou mais", "estrato_1": "Faixa etária", "valor_1": "80+", "cor": "azul"}
+    ],
+    "formato": "pct1",
+    "vmax": 1.12
+  },
+
+  "persistencia": {
+    "tipo": "colunas",
+    "tabela": "H8_persistencia",
+    "filtro": {"metrica": "persistencia_clop", "estrato_2": "Total"},
+    "categorias": [
+      {"rotulo": "3 meses", "valor_1": "3 meses"},
+      {"rotulo": "6 meses", "valor_1": "6 meses"},
+      {"rotulo": "12 meses", "valor_1": "12 meses"}
+    ],
+    "cor": "azul",
+    "formato": "pct1",
+    "vmax": 0.3
+  },
+
+  "volume": {
+    "tipo": "colunas_empilhadas",
+    "tabela": "D1_volume_ano",
+    "filtro": {"metrica": "volume"},
+    "categorias": [
+      {"rotulo": "2022", "valor_1": "2022"},
+      {"rotulo": "2023", "valor_1": "2023"},
+      {"rotulo": "2024", "valor_1": "2024"},
+      {"rotulo": "2025", "valor_1": "2025"}
+    ],
+    "series": [
+      {"nome": "Angina e infarto (aguda)", "filtro": {"valor_2": "I20–I24"}, "cor": "navy", "rotulos": true},
+      {"nome": "Isquêmica crônica", "filtro": {"valor_2": "I25"}, "cor": "azul", "rotulos": false}
+    ],
+    "formato": "milhar"
+  }
+}

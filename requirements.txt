@@ -6,4 +6,5 @@ pyyaml>=6
 matplotlib>=3.9
 scienceplots>=2.1
 scipy>=1.13
+python-pptx>=1.0
 markdown
