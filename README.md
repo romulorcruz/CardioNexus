@@ -42,7 +42,7 @@ O pipeline tem cinco camadas, cada uma em `src/`:
 | 2 · Métricas | `src/metrics/` | Proporções com IC 95% de Wilson, taxas com IC de Poisson exato, mediana e IQR, padronização direta |
 | 3 · Proteção | `src/disclosure/supressao.py` | Suprime toda célula com `n < 10` e aplica supressão complementar |
 | 4 · Dashboard | `src/dashboard/` | Gera o HTML autocontido e confere cada gráfico contra a tabela agregada de origem |
-| 5 · Site | `src/publicacao.py`, `publicar_site.py` | Monta o site estático (dashboard, narrativa, método e dados agregados) |
+| 5 · Site | `src/publicacao.py`, `publicar_site.py` | Monta o site estático (dashboard, narrativa e método; sem download das tabelas) |
 | 6 · Pôster | `src/poster/`, `poster/*.json` | Gera o pôster A0 sobre o template do evento (não incluído aqui), com os números lidos das tabelas agregadas |
 
 As saídas vão para `outputs/`, também fora do Git.
