@@ -27,7 +27,7 @@ import markdown
 import pandas as pd
 
 from src import config as C
-from src.dashboard.build import construir
+from src.dashboard.build import construir, traco_ecg
 from src.dashboard.validar import main as validar_dashboard
 from src.disclosure.supressao import verificar
 
@@ -105,11 +105,12 @@ table{{border-collapse:collapse;width:100%;font-family:{f_mono};font-size:13px;m
 th,td{{border-bottom:1px solid {sf['border']};padding:6px 8px;text-align:left;vertical-align:top}} th{{background:{sf['panel']}}}
 code{{font-family:{f_mono};background:{sf['panel']};padding:1px 5px;font-size:.9em}}
 blockquote{{margin:12px 0;padding:8px 14px;border-left:3px solid {br['teal']};background:{sf['selo_nucleo_bg']};color:{tx['primary']}}}
+.ecg-titulo{{margin:-6px 0 18px}} .ecg-titulo svg{{display:block;width:100%;height:auto}}
 a{{color:{sf['selo_nucleo_fg']}}} footer{{text-align:center;font-family:{f_mono};font-size:{ty['size_px_dashboard']['mono_note']}px;color:{tx['muted']};padding-bottom:32px}}
 </style></head><body>
 {f"<div class='aviso-topo'>{html.escape(aviso)}</div>" if aviso else ''}
 <header><div class="w"><b>CardioNexus</b>{nav}</div></header>
-<main>{corpo}</main>
+<main>{corpo.replace("</h1>", "</h1>" + traco_ecg("ecg-titulo"), 1)}</main>
 <footer>Equipe CardioNexus (Time 12): Rômulo Emanuel Rabelo Cruz, Letícia Emanuelle Rabelo Cruz e Vitória Marinho Moreira · Study-a-thon RWE Brasil 2026 · Apenas dados agregados, células com n &lt; 10 suprimidas.<br>Versão {C.VERSAO} · gerado em {datetime.now():%d/%m/%Y %H:%M}</footer>
 </body></html>"""
 

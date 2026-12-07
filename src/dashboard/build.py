@@ -234,14 +234,22 @@ ul.qi.alerta .qi-m{{border-radius:0;transform:rotate(45deg);width:8px;height:8px
 ul.qi.passos .qi-m{{width:auto;height:auto;border:0;margin-top:1px;border-radius:0;font-family:{f_mono};font-size:11px;font-weight:600;color:var(--teal);background:none}}
 
 /* Rodapé enxuto: fonte, privacidade e caminhos (o método completo fica na página "Sobre os dados") */
-footer{{margin-top:72px;background:var(--panel);border-top:1px solid var(--filete);padding:28px 0 32px;font-size:13px;color:var(--ink2)}}
-footer .frow{{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 28px;align-items:baseline}}
+.ecg-fecho{{margin-top:64px}} .ecg-fecho svg{{display:block;width:100%;height:auto;margin-bottom:-2.5%;position:relative;z-index:1}} .ecg-fecho+footer{{margin-top:0}}
+footer{{margin-top:72px;background:#E6EFF7;padding:30px 0 34px;font-size:13px;color:var(--ink2)}}
+footer .frow{{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px 40px;align-items:flex-start;margin-bottom:18px}}
 footer p{{margin:0 0 6px;line-height:1.55;max-width:820px}}
+footer .fref{{flex:1 1 520px;max-width:720px}}
+footer .fkicker{{display:block;font-family:{f_mono};font-size:{sz['mono_label']}px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);margin-bottom:6px}}
+footer .ref{{padding-left:1.6em;text-indent:-1.6em;color:var(--ink)}}
+footer .ref a{{color:var(--navy)}}
 footer .priv{{display:flex;gap:9px;align-items:center}}
 footer .hatch-sw{{flex:0 0 auto;width:18px;height:12px;border:1px solid #9AA8B6;background:repeating-linear-gradient(-45deg,#fff,#fff 3px,#C9D3DD 3px,#C9D3DD 4.5px)}}
-footer .flinks{{display:flex;gap:16px;flex-wrap:wrap}}
-footer .flinks a{{color:var(--navy);font-weight:500;text-decoration:none;border-bottom:1px solid var(--filete)}}
-footer .flinks a:hover{{color:var(--teal);border-bottom-color:var(--teal)}}
+footer .fbtns{{display:flex;gap:10px;flex-wrap:wrap;align-items:center}}
+footer .fbtn{{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;color:#fff;font-weight:600;font-size:13px;text-decoration:none;box-shadow:0 1px 2px rgba(12,45,82,.25);transition:transform .12s,box-shadow .12s}}
+footer .fbtn:hover{{transform:translateY(-1px);box-shadow:0 3px 8px rgba(12,45,82,.3)}}
+footer .fbtn:focus-visible{{outline:2px solid var(--crimson);outline-offset:2px}}
+footer .fbtn::after{{content:"→";font-weight:700}}
+footer .fbtn.b0{{background:var(--navy)}} footer .fbtn.b1{{background:#007A83}} footer .fbtn.b2{{background:#4F6275}}
 .aviso{{margin-top:12px;font-family:{f_mono};font-size:{sz['mono_note']}px;color:var(--muted)}}
 @media (max-width:900px){{.grid{{grid-template-columns:1fr}}.card{{grid-column:auto!important}}.kpis{{grid-template-columns:1fr 1fr}}.pulse-wrap{{padding:10px 8px 4px;overflow-x:auto}}.pulse-svg{{min-width:640px}}.hero h1{{font-size:28px}}.hero-top{{flex-direction:column-reverse}}.hero .logo img{{height:60px}}
 .sinais-ecg{{display:none}}ul.sinais-chave{{margin:4px 0 0;flex-basis:100%}}ol.sinais-lista{{grid-template-columns:1fr;margin-top:14px}}.sinal+.sinal{{border-left:0}}.sinal .mini{{display:inline-block}}.sinais-head h2{{font-size:21px}}.sinais-head img{{height:44px}}}}
@@ -605,14 +613,26 @@ def _card_texto(p: dict, larg: int) -> str:
 PICOT_ROT = {"P": "População", "I": "Exposição", "C": "Comparação", "O": "Desfechos", "T": "Tempo"}
 
 
+def traco_ecg(classe: str) -> str:
+    """Traçado de ECG de `design/divisor_ecg.svg` (o mesmo do README), embutido e decorativo."""
+    svg = (C.RAIZ / "design" / "divisor_ecg.svg").read_text(encoding="utf-8")
+    svg = svg.replace(' width="880" height="56"', '', 1).replace(
+        'role="img" aria-label="Traçado de eletrocardiograma"', 'aria-hidden="true" focusable="false"')
+    return f'<div class="{classe}">{svg.strip()}</div>'
+
+
 def _rodape(gerado: str, aviso_rodape: str, links: list[tuple[str, str]] | None = None) -> str:
     """Rodapé enxuto. PICOT, estimadores e diretrizes de relato ficam na página "Sobre os dados"."""
-    flinks = ("<nav class='flinks' aria-label='Mais sobre o estudo'>"
-              + "".join(f"<a href='{h}'>{html.escape(r)}</a>" for r, h in links) + "</nav>") if links else ""
-    return f"""<footer><div class="wrap">
+    # Botões nas cores dos atalhos do README: navy, teal escurecido (contraste AA com texto branco), ardósia
+    fbtns = ("<nav class='fbtns' aria-label='Mais sobre o estudo'>"
+             + "".join(f"<a class='fbtn b{i % 3}' href='{h}'>{html.escape(r)}</a>" for i, (r, h) in enumerate(links))
+             + "</nav>") if links else ""
+    return f"""{traco_ecg("wrap ecg-fecho")}<footer><div class="wrap">
+<div class="frow"><div class="fref"><span class="fkicker">Fonte dos dados · Base Nexus Cardiometabólico (SUS, 2022–2025)</span>
+<p class="ref">Oliveira JCB, Sarmento TTR, Rocha DMUP, et al. Nexus: a deterministic linkage framework for constructing longitudinal real-world data in Brazil's public health system. <em>Pharmacoepidemiol Drug Saf</em>. 2026;35:e70391. <a href="https://doi.org/10.1002/pds.70391">doi:10.1002/pds.70391</a></p>
+</div>{fbtns}</div>
 <p class="priv"><span class="hatch-sw" aria-hidden="true"></span>Grupos com menos de 10 pessoas aparecem hachurados, com "n&lt;10", e não são mostrados, para proteger a privacidade. Esta página tem só dados agregados.</p>
-<div class="frow"><p>Base Nexus Cardiometabólico (Oliveira et al., <em>Pharmacoepidemiology and Drug Safety</em>, 2026; doi:10.1002/pds.70391), dados do SUS de 2022 a 2025. Versão {C.VERSAO} · gerado em {gerado}.</p>{flinks}</div>
-<p class="aviso">{html.escape(aviso_rodape)}</p></div></footer>"""
+<p class="aviso">{html.escape(aviso_rodape)} Versão {C.VERSAO} · gerado em {gerado}.</p></div></footer>"""
 
 
 def _stepper() -> str:
