@@ -139,6 +139,16 @@ def _fmt_pct_eixo(vmax: float) -> str:
     return ".1%" if vmax < 0.1 else ".0%"
 
 
+def _quebra(rot, limite: int = 20) -> str:
+    """Quebra rótulos longos de categoria em duas linhas, no espaço mais próximo do meio."""
+    rot = str(rot)
+    if len(rot) <= limite or " " not in rot:
+        return rot
+    meio = len(rot) // 2
+    esp = min((i for i, ch in enumerate(rot) if ch == " "), key=lambda i: abs(i - meio))
+    return rot[:esp] + "<br>" + rot[esp + 1:]
+
+
 def _rotulo_pct(v: float) -> str:
     txt = f"{100 * v:.2f}".rstrip("0").rstrip(".")
     return txt.replace(".", ",") + "%"
@@ -197,9 +207,18 @@ def pontos_ic(df, cfg, T):
         k = 0
         tot_row = d[d["valor_1"] == "Total"]
         iso_val = float(tot_row["estimativa"].iloc[0]) if not tot_row.empty and not tot_row["suprimido"].iloc[0] else None
+        r0 = d.iloc[0]
+        # Taxas: eixo ajustado à faixa dos IC (marca de posição, não de comprimento), para os pontos
+        # não ficarem espremidos num canto do painel. Proporções e medianas seguem a partir de zero.
+        faixa = None
+        if r0["tipo"] == "taxa" and d["ic_inf"].notna().any():
+            lo, hi = float(d["ic_inf"].min()), float(d["ic_sup"].max())
+            pad = max((hi - lo) * 0.18, 1e-6)
+            faixa = [max(0.0, lo - pad), hi + pad]
+        x_sup = faixa[0] if faixa else 0
         for j, s in enumerate(series):
             g = d if s is None else d[d["valor_2"] == s]
-            off = (j - (len(series) - 1) / 2) * 0.24
+            off = (j - (len(series) - 1) / 2) * (0.3 if len(series) > 1 else 0)
             y = [pos[c] + off for c in g["valor_1"]]
             est = g["estimativa"].to_numpy(float)
             vazado = s in ("Bruta", "Sensibilidade")
@@ -227,14 +246,16 @@ def pontos_ic(df, cfg, T):
             k += 1
             sup = g[g["suprimido"]]
             if len(sup):
-                fig.add_scatter(x=[0] * len(sup), y=[pos[c] + off for c in sup["valor_1"]], mode="text", text=["n<10"] * len(sup),
+                fig.add_scatter(x=[x_sup] * len(sup), y=[pos[c] + off for c in sup["valor_1"]], mode="text", text=["n<10"] * len(sup),
                                 textposition="middle right", textfont=dict(size=10, color=T["text"]["light"]["muted"]),
                                 showlegend=False, hoverinfo="skip", visible=(m == metricas[0]))
                 k += 1
         n_traces.append(k)
-        r0 = d.iloc[0]
-        extras.append({"yaxis.tickvals": list(pos.values()), "yaxis.ticktext": cats,
+        faixa_attr = {"xaxis.range": faixa, "xaxis.autorange": False} if faixa else {"xaxis.autorange": True}
+        extras.append({"yaxis.tickvals": list(pos.values()), "yaxis.ticktext": [_quebra(c) for c in cats],
+                       "yaxis.range": [len(cats) - 0.45, -0.55],
                        **{f"xaxis.{a}": b for a, b in _eixo_valor(m, r0["tipo"], r0["unidade"], float(d["ic_sup"].max())).items()},
+                       **faixa_attr,
                        "xaxis.title.text": cfg.get("eixo") or ROT_METRICA.get(m, "")})
     total = sum(n_traces)
     ini = 0
@@ -242,9 +263,10 @@ def pontos_ic(df, cfg, T):
         vis.append([ini <= i < ini + k for i in range(total)])
         ini += k
     e0 = extras[0]
-    fig.update_yaxes(tickvals=e0["yaxis.tickvals"], ticktext=e0["yaxis.ticktext"], autorange="reversed", showgrid=False)
+    fig.update_yaxes(tickvals=e0["yaxis.tickvals"], ticktext=e0["yaxis.ticktext"], range=e0["yaxis.range"],
+                     showgrid=True, gridcolor=T["surface"]["light"]["grid"], griddash="dot", automargin=True)
     fig.update_xaxes(**{a.split(".", 1)[1]: b for a, b in e0.items() if a.startswith("xaxis.") and a != "xaxis.title.text"},
-                     title=dict(text=e0["xaxis.title.text"], font=dict(size=11)))
+                     title=dict(text=e0["xaxis.title.text"], font=dict(size=11)), automargin=True)
     if len(metricas) > 1:
         fig.update_layout(updatemenus=_menu([ROT_METRICA.get(m, m).split(" (")[0] for m in metricas], vis, T, extras))
     else:
@@ -355,8 +377,16 @@ def barras_agrupadas(df, cfg, T):
 
 _GEO = None
 # rótulos deslocados para fora do mapa nas UF pequenas do litoral (lon, lat)
-ROTULO_FORA = {"RN": (-33.6, -5.3), "PB": (-33.6, -7.1), "PE": (-33.6, -8.6), "AL": (-34.2, -10.0),
-               "SE": (-35.0, -11.3), "ES": (-38.0, -20.6), "RJ": (-41.0, -23.6), "DF": (-46.2, -15.3)}
+# Litoral do Nordeste: coluna única à direita, espaçamento vertical fixo de 2°, para não sobrepor.
+ROTULO_FORA = {"RN": (-32.6, -4.4), "PB": (-32.6, -6.4), "PE": (-32.6, -8.4), "AL": (-32.6, -10.4),
+               "SE": (-32.6, -12.4), "ES": (-37.4, -20.2), "RJ": (-40.6, -24.4), "DF": (-46.2, -15.3)}
+
+
+def _fmt_mapa(v: float, un: str) -> str:
+    """Valor curto para rótulo no mapa (o valor completo fica na dica)."""
+    if str(un).startswith("R$"):
+        return (f"{v / 1000:.1f}".replace(".", ",") + " mil") if v >= 1000 else f"{v:.0f}"
+    return _fmt(v, un)
 
 
 def _geo():
@@ -389,7 +419,7 @@ def mapa_uf(df, cfg, T):
         cvals = vals
         cbar_ticks = dict(tickformat=_fmt_pct_eixo(np.nanmax(vals)) if un == "pct" else ",.0f",
                           tickprefix="R$ " if un != "pct" else "")
-        rot_cbar = ROT_METRICA.get(m, m).split(" (")[0]
+        rot_cbar = "Valor faturado<br>mediano (R$)" if un != "pct" else ROT_METRICA.get(m, m).split(" (")[0]
         hov = []
         for u in ufs:
             r = ok.loc[u].copy(); r["valor_1"] = u
@@ -407,13 +437,16 @@ def mapa_uf(df, cfg, T):
                            showlegend=False, visible=vis0, name="suprimido")
         # rótulos: UF + valor (ou n<10); UF pequenas com rótulo fora e linha-guia
         todos = ufs + sup
-        textos = [f"<b>{u}</b> {_fmt(v, un)}" for u, v in zip(ufs, vals)] + [f"<b>{u}</b> n<10" for u in sup]
+        # UF no interior: duas linhas (sigla / valor), mais estreitas que o estado; litoral: uma linha.
+        sep = lambda u: " " if u in ROTULO_FORA else "<br>"
+        textos = ([f"<b>{u}</b>{sep(u)}{_fmt_mapa(v, un)}" for u, v in zip(ufs, vals)]
+                  + [f"<b>{u}</b>{sep(u)}n<10" for u in sup])
         lim = np.nanmin(cvals) + 0.6 * (np.nanmax(cvals) - np.nanmin(cvals))
         escuro = {u for u, c in zip(ufs, cvals) if c > lim and u not in ROTULO_FORA}
         cores_txt = ["#FFFFFF" if u in escuro else tx["primary"] for u in todos]
         lon = [ROTULO_FORA.get(u, pos[u])[0] for u in todos]
         lat = [ROTULO_FORA.get(u, pos[u])[1] for u in todos]
-        fig.add_scattergeo(lon=lon, lat=lat, text=textos, mode="text", textfont=dict(size=9, color=cores_txt),
+        fig.add_scattergeo(lon=lon, lat=lat, text=textos, mode="text", textfont=dict(size=9, color=cores_txt, shadow="auto"),
                            hoverinfo="skip", showlegend=False, visible=vis0,
                            textposition=["middle right" if u in ROTULO_FORA else "middle center" for u in todos])
         guias_lon, guias_lat = [], []
@@ -424,11 +457,11 @@ def mapa_uf(df, cfg, T):
         fig.add_scattergeo(lon=guias_lon, lat=guias_lat, mode="lines", line=dict(width=0.6, color=tx["muted"]),
                            hoverinfo="skip", showlegend=False, visible=vis0)
         # ponto invisível a leste: reserva espaço para os rótulos externos do litoral
-        fig.add_scattergeo(lon=[-24.5], lat=[-8], mode="markers", marker=dict(size=1, opacity=0),
+        fig.add_scattergeo(lon=[-20.5], lat=[-8], mode="markers", marker=dict(size=1, opacity=0),
                            hoverinfo="skip", showlegend=False, visible=vis0)
         n_por.append(5)
-    fig.update_geos(visible=False, fitbounds="locations", projection_type="mercator",
-                    lonaxis_range=[-74.5, -30], lataxis_range=[-34.5, 6], bgcolor="rgba(0,0,0,0)")
+    fig.update_geos(visible=False, fitbounds=False, projection_type="mercator", center=dict(lon=-48.5, lat=-14.5),
+                    lonaxis_range=[-74.5, -22.5], lataxis_range=[-34.5, 6], bgcolor="rgba(0,0,0,0)")
     fig.update_layout(margin=dict(l=0, r=0, t=40, b=0), dragmode=False)
     tot = sum(n_por)
     vis = [[j // 5 == i for j in range(tot)] for i in range(len(metricas))]

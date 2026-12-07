@@ -87,9 +87,12 @@ padding:44px 0 24px;border-bottom:1px solid var(--filete)}}
 .hero .links a:hover{{border-color:var(--teal);color:var(--teal)}}
 
 /* Pulso ECG real no topo */
-.pulse-wrap{{margin:26px 0 6px;position:relative}}
-.pulse-svg{{width:100%;height:72px;display:block;overflow:visible}}
-.pulse-tip{{position:absolute;top:-10px;right:0;font-family:{f_mono};font-size:11px;color:var(--ink2);background:var(--bg);border:1px solid var(--filete);padding:3px 8px}}
+.pulse-wrap{{margin:28px 0 4px;padding:14px 18px 6px;background:rgba(255,255,255,.82);border:1px solid var(--filete)}}
+.pulse-svg{{width:100%;height:auto;display:block;overflow:visible}}
+.pulse-svg .pk{{font-family:{f_mono};font-size:12px;font-weight:600;letter-spacing:.06em;fill:var(--navy)}}
+.pulse-svg .ps{{font-family:{f_body};font-size:12px;fill:var(--ink2)}}
+.pulse-svg .pv{{font-family:{f_title};font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}}
+.pulse-svg .pa{{font-family:{f_mono};font-size:12px}}
 
 /* Faixa escura marinho de ancoragem para os 4 Sinais Vitais (KPIs em trilha) */
 .kpis-band{{background:var(--navy);color:#fff;padding:30px 0 32px;border-bottom:3px solid var(--crimson)}}
@@ -155,19 +158,51 @@ clip-path:polygon(0 0,100% 0,100% calc(100% - {ch['selo']}px),calc(100% - {ch['s
 .drawer-bg.open{{display:flex}}
 .drawer{{width:min(540px,94vw);background:var(--bg);height:100%;border-left:2px solid var(--navy);padding:26px;overflow-y:auto}}
 .drawer h3{{font-family:{f_title};margin:8px 0 6px;font-size:18px;color:var(--navy)}}
-.drawer .meta-txt{{font-size:13px;color:var(--ink2);margin:6px 0 14px}}
+.dr-meta{{display:grid;gap:10px;margin:12px 0 18px}}
+.dr-b{{border-left:3px solid var(--teal);background:var(--panel);padding:8px 12px}}
+.dr-b.lim{{border-left-color:var(--amber)}}
+.dr-b .mono{{font-size:10.5px;letter-spacing:.08em;color:var(--ink2);font-weight:600}}
+.dr-b p{{margin:3px 0 0;font-size:13px;color:var(--ink)}}
+.dr-t{{display:block;font-size:10.5px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px}}
 .drawer table{{width:100%;border-collapse:collapse;font-family:{f_mono};font-size:{sz['mono_note']}px}}
 .drawer th,.drawer td{{text-align:left;padding:5px 6px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}}
 .drawer th{{color:var(--ink2);font-weight:600}}
 .hatch-cell{{background:repeating-linear-gradient(-45deg,#fff,#fff 3px,#E3E8EE 3px,#E3E8EE 5px);color:var(--muted);font-weight:600}}
 
-footer{{margin-top:72px;background:var(--panel);border-top:1px solid var(--filete);padding:28px 0 36px;font-size:12.5px;color:var(--ink2)}}
-footer h4{{font-family:{f_title};margin:0 0 6px;font-size:13px;color:var(--navy)}}
-footer .cols{{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}}
-.picot-foot{{margin-top:18px;padding-top:14px;border-top:1px dashed var(--filete);font-family:{f_mono};font-size:{sz['mono_note']}px;display:grid;grid-template-columns:repeat(5,1fr);gap:12px}}
-.picot-foot b{{color:var(--navy);display:block}}
+/* Cartões de leitura (Q1–Q3): itens rotulados em vez de parágrafo corrido */
+.q-kicker{{font-family:{f_mono};font-size:{sz['mono_note']}px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}}
+.qcard.alerta .q-kicker{{color:{T['sequential']['crimson']['700']}}}
+.qcard.alerta .fhead .code{{color:{T['sequential']['crimson']['700']}}}
+.qcard h3{{margin-bottom:12px}}
+ul.qi{{list-style:none;margin:0;padding:0;display:grid;gap:0}}
+ul.qi li{{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--border);font-size:13.5px;line-height:1.5}}
+ul.qi li:first-child{{border-top:0;padding-top:2px}}
+ul.qi li b{{display:block;font-family:{f_title};font-size:13px;color:var(--navy);margin-bottom:1px}}
+ul.qi li span{{color:var(--ink)}}
+.qi-m{{width:9px;height:9px;margin-top:6px;border-radius:50%;border:2.5px solid var(--teal);background:var(--bg)}}
+ul.qi.alerta .qi-m{{border-radius:0;transform:rotate(45deg);width:8px;height:8px;border-color:var(--amber);background:var(--selo-e-bg)}}
+ul.qi.passos .qi-m{{width:auto;height:auto;border:0;margin-top:1px;border-radius:0;font-family:{f_mono};font-size:11px;font-weight:600;color:var(--teal);background:none}}
+
+/* Rodapé de método: PICOT em fluxo + três blocos com selos */
+footer{{margin-top:72px;background:var(--panel);border-top:1px solid var(--filete);padding:32px 0 36px;font-size:12.5px;color:var(--ink2)}}
+footer .mh{{display:flex;align-items:center;gap:12px;margin-bottom:14px}}
+footer .mh .mono{{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--navy)}}
+footer .mh .trace{{flex:1;height:1px;background:var(--filete)}}
+ol.picot{{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:0;counter-reset:none}}
+ol.picot li{{position:relative;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:12px 16px 12px 12px;background:var(--bg);border:1px solid var(--filete);border-left-width:0}}
+ol.picot li:first-child{{border-left-width:1px}}
+ol.picot li:not(:last-child)::after{{content:"";position:absolute;right:-6px;top:22px;width:10px;height:10px;background:var(--bg);border-top:1px solid var(--filete);border-right:1px solid var(--filete);transform:rotate(45deg);z-index:1}}
+ol.picot .pl{{width:34px;height:34px;display:flex;align-items:center;justify-content:center;background:var(--navy);color:#fff;font-family:{f_title};font-weight:700;font-size:16px}}
+ol.picot b{{display:block;font-family:{f_title};font-size:13px;color:var(--navy);margin-bottom:2px}}
+ol.picot span{{display:block;font-size:12px;line-height:1.45;color:var(--ink2)}}
+footer .cols{{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
+.mbox{{background:var(--bg);border:1px solid var(--filete);border-top:3px solid var(--navy);padding:14px 16px}}
+.mbox h4{{font-family:{f_title};margin:0 0 8px;font-size:14px;color:var(--navy)}}
+.mbox p{{margin:8px 0 0;line-height:1.55}}
+ul.mchips{{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}}
+ul.mchips li{{font-family:{f_mono};font-size:10.5px;font-weight:600;color:var(--navy);background:var(--selo-n-bg);border-left:2px solid var(--teal);padding:2px 8px}}
 .aviso{{margin-top:16px;font-family:{f_mono};font-size:{sz['mono_note']}px;color:var(--muted)}}
-@media (max-width:900px){{.grid{{grid-template-columns:1fr}}.card{{grid-column:auto!important}}.kpis,.picot-foot,footer .cols{{grid-template-columns:1fr 1fr}}.hero h1{{font-size:28px}}.hero-top{{flex-direction:column-reverse}}.hero .logo img{{height:60px}}}}
+@media (max-width:900px){{.grid{{grid-template-columns:1fr}}.card{{grid-column:auto!important}}.kpis{{grid-template-columns:1fr 1fr}}footer .cols,ol.picot{{grid-template-columns:1fr}}ol.picot li{{border-left-width:1px;border-top-width:0}}ol.picot li:first-child{{border-top-width:1px}}ol.picot li::after{{display:none}}.pulse-wrap{{padding:10px 8px 4px;overflow-x:auto}}.pulse-svg{{min-width:640px}}.hero h1{{font-size:28px}}.hero-top{{flex-direction:column-reverse}}.hero .logo img{{height:60px}}}}
 @media print{{nav.stepper,.btn-drawer,.drawer-bg{{display:none}}.card{{break-inside:avoid}}.kpis-band{{-webkit-print-color-adjust:exact;print-color-adjust:exact}}}}
 """
 
@@ -201,33 +236,54 @@ def _pulso_svg() -> str:
         return ""
     anos = [str(x) for x in tot["valor_1"]]
     vals = tot["estimativa"].astype(float).tolist()
-    vmin, vmax = min(vals), max(vals)
-    span = max(vmax - vmin, 1.0)
-    xs = [70 + i * (980 / max(len(anos) - 1, 1)) for i in range(len(anos))]
-    ys = [56 - ((v - vmin) / span) * 40 for v in vals]
-    pts_solido = " ".join(f"{xs[i]:.1f},{ys[i]:.1f}" for i in range(max(len(anos) - 1, 1)))
-    nodes = []
+    n = len(anos)
+    parcial = anos[-1] == "2025"          # último ano sujeito a incompletude na origem (AGENTS.md §5)
+    # Escala vertical: faixa 0,8×min – 1,05×max (sparkline rotulada; cada nó traz o valor exato).
+    lo, hi = min(vals) * 0.8, max(vals) * 1.05
+    span = max(hi - lo, 1.0)
+    X0, X1, Y_TOP, Y_BASE = 150, 1060, 30, 88
+    xs = [X0 + i * ((X1 - X0) / max(n - 1, 1)) for i in range(n)]
+    ys = [Y_BASE - ((v - lo) / span) * (Y_BASE - Y_TOP) for v in vals]
+    k_solido = n - 1 if parcial else n
+    pts_solido = " ".join(f"{xs[i]:.1f},{ys[i]:.1f}" for i in range(k_solido))
+    area = (f"{xs[0]:.1f},{Y_BASE} " + pts_solido + f" {xs[k_solido - 1]:.1f},{Y_BASE}") if k_solido >= 2 else ""
+    fmt = lambda v: f"{int(round(v)):,}".replace(",", ".")
+    marcas = []
     for i, (yr, val, x, y) in enumerate(zip(anos, vals, xs, ys)):
-        lbl = f"{yr}{' (parcial)' if yr == '2025' else ''} · {int(round(val)):,} AIH".replace(",", ".")
-        if i == len(anos) - 2:
-            nodes.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='10' fill='none' stroke='#CF1F4A' stroke-width='1.5' opacity='0.35'/>")
-            nodes.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='#CF1F4A' class='pnode' data-lbl='{html.escape(lbl)}'/>")
+        ultimo_completo = i == k_solido - 1
+        incompleto = parcial and i == n - 1
+        cor = "#CF1F4A" if ultimo_completo else "#00959F"
+        titulo = f"{yr}{' (dados incompletos)' if incompleto else ''}: {fmt(val)} AIH"
+        marcas.append(f"<line x1='{x:.1f}' y1='{y:.1f}' x2='{x:.1f}' y2='{Y_BASE}' stroke='#C9D3DD' stroke-width='1' stroke-dasharray='2,3'/>")
+        if incompleto:
+            marcas.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='#FFFFFF' stroke='#7A8A99' stroke-width='2' stroke-dasharray='2,2'><title>{html.escape(titulo)}</title></circle>")
+        elif ultimo_completo:
+            marcas.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='11' fill='none' stroke='{cor}' stroke-width='1.5' opacity='0.3'/>")
+            marcas.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5.5' fill='{cor}'><title>{html.escape(titulo)}</title></circle>")
         else:
-            dash = " stroke-dasharray='2,2'" if yr == "2025" else ""
-            nodes.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='4.5' fill='#FFFFFF' stroke='#00959F' stroke-width='2.5'{dash} class='pnode' data-lbl='{html.escape(lbl)}'/>")
-    cal = "M 12 50 L 24 50 L 24 22 L 42 22 L 42 50 L 56 50"
-    seg_2025 = (f"<line x1='{xs[-2]:.1f}' y1='{ys[-2]:.1f}' x2='{xs[-1]:.1f}' y2='{ys[-1]:.1f}' "
-                f"stroke='#CF1F4A' stroke-width='2.5' stroke-dasharray='5,5' opacity='0.5'/>") if len(anos) >= 2 else ""
+            marcas.append(f"<circle cx='{x:.1f}' cy='{y:.1f}' r='5' fill='#FFFFFF' stroke='{cor}' stroke-width='2.5'><title>{html.escape(titulo)}</title></circle>")
+        anc = "end" if i == n - 1 else ("start" if i == 0 else "middle")
+        cor_v = "#7A8A99" if incompleto else "#0C2D52"
+        marcas.append(f"<text x='{x:.1f}' y='{y - 13:.1f}' text-anchor='{anc}' class='pv' fill='{cor_v}'>{fmt(val)}</text>")
+        rot = f"{yr} · incompleto" if incompleto else yr
+        cor_a = "#7A8A99" if incompleto else "#4A5B6C"
+        marcas.append(f"<text x='{x:.1f}' y='{Y_BASE + 18}' text-anchor='{anc}' class='pa' fill='{cor_a}'>{rot}</text>")
+    seg_parcial = (f"<line x1='{xs[-2]:.1f}' y1='{ys[-2]:.1f}' x2='{xs[-1]:.1f}' y2='{ys[-1]:.1f}' "
+                   f"stroke='#7A8A99' stroke-width='2' stroke-dasharray='4,5'/>") if parcial and n >= 2 else ""
     return f"""<div class="pulse-wrap">
-      <div class="pulse-tip" id="pulseTip">Série real (2022–2025) · passe o mouse nos nós</div>
-      <svg class="pulse-svg" viewBox="0 0 1100 72" aria-label="Pulso da série anual da coorte">
+      <svg class="pulse-svg" viewBox="0 0 1100 112" preserveAspectRatio="xMidYMid meet" role="img"
+           aria-label="Internações isquêmicas por ano na coorte, 2022 a 2025">
         <defs><linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#0C2D52"/><stop offset="60%" stop-color="#00959F"/><stop offset="100%" stop-color="#CF1F4A"/>
-        </linearGradient></defs>
-        <path d="{cal}" fill="none" stroke="#0C2D52" stroke-width="1.5"/>
-        <text x="12" y="66" class="mono" font-size="10" fill="#7A8A99">CAL · AIH/ANO</text>
-        <polyline fill="none" stroke="url(#pulseGrad)" stroke-width="2.5" points="{pts_solido}"/>
-        {seg_2025}{''.join(nodes)}
+          <stop offset="0%" stop-color="#0C2D52"/><stop offset="100%" stop-color="#00959F"/></linearGradient>
+          <linearGradient id="pulseArea" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#00959F" stop-opacity="0.16"/><stop offset="100%" stop-color="#00959F" stop-opacity="0"/></linearGradient></defs>
+        <text x="0" y="40" class="pk">INTERNAÇÕES / ANO</text>
+        <text x="0" y="58" class="ps">AIH distintas no SIH</text>
+        <text x="0" y="74" class="ps">coorte I20–I25</text>
+        <line x1="{X0 - 20}" y1="{Y_BASE}" x2="{X1 + 20}" y2="{Y_BASE}" stroke="#C9D3DD" stroke-width="1"/>
+        {f'<polygon points="{area}" fill="url(#pulseArea)"/>' if area else ''}
+        <polyline fill="none" stroke="url(#pulseGrad)" stroke-width="2.5" stroke-linejoin="round" points="{pts_solido}"/>
+        {seg_parcial}{''.join(marcas)}
       </svg></div>"""
 
 
@@ -283,6 +339,51 @@ def _kpis(cfg) -> str:
     return "<section class='kpis-band'><div class='wrap'><div class='kpis'>" + "".join(cards) + "</div></div></section>"
 
 
+def _card_texto(p: dict, larg: int) -> str:
+    """Cartão de leitura (Q1–Q3). `texto` pode ser uma string (parágrafo) ou uma lista de itens
+    {rotulo, texto}; `estilo` = lista | alerta | passos muda só o marcador de cada item."""
+    estilo = p.get("estilo", "lista")
+    kicker = html.escape(p.get("rotulo", ""))
+    corpo = p.get("texto", "")
+    if isinstance(corpo, list):
+        itens = []
+        for i, it in enumerate(corpo, 1):
+            rot, txt = (it.get("rotulo", ""), it.get("texto", "")) if isinstance(it, dict) else ("", str(it))
+            marca = f"<span class='qi-m'>{i:02d}</span>" if estilo == "passos" else "<span class='qi-m'></span>"
+            itens.append(f"<li>{marca}<div>{f'<b>{html.escape(rot)}</b>' if rot else ''}"
+                         f"<span>{_titulo(txt)}</span></div></li>")
+        corpo_html = f"<ul class='qi {estilo}'>{''.join(itens)}</ul>"
+    else:
+        corpo_html = f"<div class='texto'>{_titulo(corpo)}</div>"
+    return (f"<div class='card qcard {estilo}' style='grid-column:span {larg}' id='{p['id']}'>"
+            f"<div class='fhead'><span class='code'>{p['id']}</span><span class='trace'></span>"
+            f"{f'<span class=q-kicker>{kicker}</span>' if kicker else ''}</div>"
+            f"<h3>{_titulo(p['titulo'])}</h3>{corpo_html}</div>")
+
+
+PICOT_ROT = {"P": "População", "I": "Exposição", "C": "Comparação", "O": "Desfechos", "T": "Tempo"}
+
+
+def _rodape(meta: dict, gerado: str, aviso_rodape: str) -> str:
+    picot = "".join(
+        f"<li><span class='pl'>{html.escape(k)}</span><div><b>{PICOT_ROT.get(k, k)}</b>"
+        f"<span>{html.escape(v)}</span></div></li>" for k, v in meta["picot"].items())
+    return f"""<footer><div class="wrap">
+<div class="mh"><span class="mono">PERGUNTA DO ESTUDO · PICOT</span><span class="trace"></span></div>
+<ol class="picot">{picot}</ol>
+<div class="cols">
+<div class="mbox"><h4>Método</h4>
+  <ul class="mchips"><li>Descritivo</li><li>Linkage SIH–SIA</li><li>1 AIH = 1 internação</li></ul>
+  <p>Estudo descritivo na coorte Nexus Cardiometabólico (linkage determinístico SIH–SIA, DATASUS). Internações deduplicadas por AIH; letalidade padronizada pelo método direto (faixa etária × sexo); IC 95% de Wilson (proporções) e Poisson exato (taxas).</p></div>
+<div class="mbox"><h4>Proteção de dados</h4>
+  <ul class="mchips"><li>Só agregados</li><li>n &lt; 10 suprimido</li><li>Supressão complementar</li></ul>
+  <p>Apenas dados agregados. Células com numerador, denominador ou complemento &lt; 10 suprimidas, com supressão complementar. Nenhum dado individual neste arquivo.</p></div>
+<div class="mbox"><h4>Fontes e relato</h4>
+  <ul class="mchips"><li>Nexus · PDS 2026</li><li>RECORD / RECORD-PE</li></ul>
+  <p>Base Nexus Cardiometabólico (Oliveira et al., <em>Pharmacoepidemiology and Drug Safety</em>, 2026; doi:10.1002/pds.70391). Relato estruturado segundo as diretrizes RECORD e RECORD-PE. Atualizado em {gerado}.</p></div>
+</div><p class="aviso">{html.escape(aviso_rodape)}</p></div></footer>"""
+
+
 def _stepper() -> str:
     itens = []
     for i, (rot, alvo, cls) in enumerate(MACRO_STEPPER):
@@ -307,9 +408,7 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
         for p in [x for x in cfg["paineis"] if x["secao"] == sec["id"]]:
             larg = int(p.get("largura", 6))
             if p["grafico"] == "texto":
-                cards.append(f"<div class='card' style='grid-column:span {larg}' id='{p['id']}'>"
-                             f"<div class='fhead'><span class='code'>{p['id']}</span><span class='trace'></span></div>"
-                             f"<h3>{_titulo(p['titulo'])}</h3><div class='texto'>{_titulo(p.get('texto', ''))}</div></div>")
+                cards.append(_card_texto(p, larg))
                 continue
             df = pd.read_csv(C.AGREG / p["tabela"])
             fig = TIPOS[p["grafico"]](df, p, T)
@@ -339,7 +438,6 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
             f"<div class='sh'><span class='sh-code'><span class='n'></span>{html.escape(num)}</span>"
             f"<h2>{html.escape(rot or sec['titulo'])}</h2></div>"
             f"<div class='grid'>{''.join(cards)}</div></div></section>")
-    picot = "".join(f"<div><b>{k}</b>{html.escape(v)}</div>" for k, v in meta["picot"].items())
     gerado = datetime.now().strftime("%d/%m/%Y %H:%M")
     links_html = ("<div class='links'>" + "".join(f"<a href='{h}'>{html.escape(r)}</a>" for r, h in links) + "</div>") if links else ""
     doc = f"""<!DOCTYPE html>
@@ -363,27 +461,25 @@ def construir(saida: Path | None = None, links: list[tuple[str, str]] | None = N
       <button class="btn-drawer" onclick="closeDrawer()">FECHAR [ESC]</button>
     </div>
     <h3 id="drTitle"></h3>
-    <p class="meta-txt" id="drMeta"></p>
+    <div class="dr-meta"><div class="dr-b" id="drNotaB"><span class="mono">NOTA</span><p id="drNota"></p></div>
+    <div class="dr-b lim" id="drLimB"><span class="mono">LIMITAÇÃO</span><p id="drLim"></p></div></div>
+    <span class="mono dr-t">TABELA AGREGADA · CÉLULAS n&lt;10 HACHURADAS</span>
     <div id="drTable"></div>
   </div>
 </div>
 <script>
 var DR_DATA={json.dumps(drawer_data, ensure_ascii=False)};
 function openDrawer(id){{var d=DR_DATA[id];if(!d)return;document.getElementById('drCode').textContent=id+' · DADOS AGREGADOS';
-document.getElementById('drTitle').textContent=d.titulo;document.getElementById('drMeta').textContent=[d.nota,d.limitacao].filter(Boolean).join(' · ');
+document.getElementById('drTitle').textContent=d.titulo;
+['Nota','Lim'].forEach(function(k){{var v=k==='Nota'?d.nota:d.limitacao;document.getElementById('dr'+k).textContent=v||'';document.getElementById('dr'+k+'B').style.display=v?'':'none';}});
 document.getElementById('drTable').innerHTML=d.tabela;document.getElementById('drawerBg').classList.add('open');}}
 function closeDrawer(){{document.getElementById('drawerBg').classList.remove('open');}}
 document.addEventListener('keydown',function(e){{if(e.key==='Escape')closeDrawer();}});
-document.querySelectorAll('.pnode').forEach(function(el){{el.addEventListener('mouseenter',function(){{var t=document.getElementById('pulseTip');if(t)t.textContent=el.dataset.lbl;}});}});
 (function(){{var links=document.querySelectorAll('nav.stepper a');var obs=new IntersectionObserver(function(es){{
 es.forEach(function(e){{if(e.isIntersecting){{links.forEach(function(a){{a.classList.toggle('ativo',a.dataset.sec===e.target.id)}})}}}})}},
 {{rootMargin:'-40% 0px -55% 0px'}});document.querySelectorAll('section.sec').forEach(function(s){{obs.observe(s)}});}})();
 </script>
-<footer><div class="wrap"><div class="cols">
-<div><h4>Método</h4>Estudo descritivo na coorte Nexus Cardiometabólico (linkage determinístico SIH–SIA, DATASUS). Internações deduplicadas por AIH; letalidade padronizada pelo método direto (faixa etária × sexo); IC 95% de Wilson (proporções) e Poisson exato (taxas).</div>
-<div><h4>Proteção de dados</h4>Apenas dados agregados. Células com numerador, denominador ou complemento &lt; 10 suprimidas, com supressão complementar. Nenhum dado individual neste arquivo.</div>
-<div><h4>Fontes e relato</h4>Base Nexus Cardiometabólico (Oliveira et al., <em>Pharmacoepidemiology and Drug Safety</em>, 2026; doi:10.1002/pds.70391). Relato estruturado segundo as diretrizes RECORD e RECORD-PE. Atualizado em {gerado}.</div>
-</div><div class="picot-foot">{picot}</div><p class="aviso">{html.escape(T['footer'])}</p></div></footer>
+{_rodape(meta, gerado, T['footer'])}
 </body></html>"""
     saida = Path(saida) if saida else C.DASH_OUT / "cardionexus_dashboard.html"
     saida.parent.mkdir(parents=True, exist_ok=True)

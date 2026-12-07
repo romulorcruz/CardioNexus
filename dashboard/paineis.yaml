@@ -12,10 +12,10 @@ meta:
   subtitulo: "Coorte Nexus Cardiometabólico · Study-a-thon RWE Brasil 2026 · Romulo Cruz"
   picot:
     P: "Adultos (≥ 18 anos) da coorte Nexus com doença isquêmica do coração (I20–I25) entre 2022 e 2025"
-    I: "Território, sexo, idade, raça/cor, tipo de angioplastia e polifarmácia prévia no CEAF"
-    C: "Comparação entre estratos populacionais e perfis de dispensação no CEAF (sem grupo não tratado)"
-    O: "Internações, permanência, UTI, valor faturado da AIH, letalidade intra-hospitalar e registro no CEAF pós-alta"
-    T: "2022–2025 (seguimento pós-alta com marco de 3 meses)"
+    I: "Território, sexo, idade, raça/cor e ano; após angioplastia, tipo de angioplastia e polifarmácia prévia no CEAF; na camada CEAF, clopidogrel com e sem atorvastatina"
+    C: "Comparação entre estratos (sem grupo não tratado); na camada CEAF, apenas clopidogrel"
+    O: "Internações, diárias, UTI, valor faturado da AIH, letalidade intra-hospitalar, deslocamento e registro no CEAF após a alta; na camada CEAF, reinternação isquêmica aguda"
+    T: "2022–2025; seguimento pós-alta até 12/2025 (sensibilidade 09/2025), com marco de 3 meses"
 
 insights:
   - "Carga hospitalar crescente em eventos agudos (2022–2024), com maior valor faturado mediano nas internações crônicas."
@@ -193,7 +193,7 @@ paineis:
     eixo: "Reinternações agudas por 100 pessoas-mês"
     cor_por: braco
     largura: 6
-    altura: 340
+    altura: 300
     nota: "Usuários novos de clopidogrel na janela; taxa por 100 pessoas-mês após a janela (IC Poisson exato)."
     limitacao: "Exploratório: confusão por indicação e gravidade; não estima efeito do tratamento."
 
@@ -207,28 +207,59 @@ paineis:
     eixo: "Reinternações agudas por 100 pessoas-mês"
     cor_por: dose
     largura: 6
-    altura: 340
+    altura: 300
     nota: "Dose máxima registrada na janela: 10–20 mg, 40 mg, 80 mg."
     limitacao: "Exploratório: compara faixas de dose máxima registrada na janela, sem controle para gravidade clínica ou adesão."
 
   - id: Q1
     secao: sus
     grafico: texto
+    rotulo: "Implicações"
+    estilo: lista
     titulo: "Implicações para pacientes, serviços e SUS"
     largura: 4
-    texto: |
-      Para os pacientes, a elevada proporção de internações fora do município e a baixa cobertura de clopidogrel no CEAF após angioplastia sinalizam vulnerabilidade na transição do hospital para o ambulatório. Para os serviços e o SUS, a distribuição da letalidade por região e idade orienta a revisão da linha de cuidado de urgência e da capacidade regional, enquanto a prevenção secundária exige integrar o CEAF à Atenção Básica e ao Farmácia Popular.
+    texto:
+      - rotulo: "Pacientes"
+        texto: "A elevada proporção de internações fora do município e a baixa cobertura de clopidogrel no CEAF após angioplastia sinalizam vulnerabilidade na transição do hospital para o ambulatório."
+      - rotulo: "Serviços e SUS"
+        texto: "A distribuição da letalidade por região e idade orienta a revisão da linha de cuidado de urgência e da capacidade regional."
+      - rotulo: "Prevenção secundária"
+        texto: "Exige integrar o CEAF à Atenção Básica e ao Farmácia Popular."
   - id: Q2
     secao: sus
     grafico: texto
+    rotulo: "Limitações"
+    estilo: alerta
     titulo: "Limites dos dados administrativos"
     largura: 4
-    texto: |
-      Os registros do CEAF refletem dispensação na alta complexidade, não adesão ao tratamento nem uso na Atenção Básica ou rede privada. Os óbitos observados restringem-se ao ambiente intra-hospitalar. Na camada exploratória do CEAF, as comparações estão sujeitas a confusão por indicação e gravidade clínica. Os meses finais de 2025 podem apresentar incompletude na origem, e os volumes e proporções referem-se à coorte vinculada, sem base populacional. A entrada na coorte exige dois registros com 3 meses ou mais de intervalo: quem morre no primeiro evento fica fora, e a letalidade é menor que a das internações isquêmicas em geral.
+    texto:
+      - rotulo: "CEAF"
+        texto: "Os registros refletem dispensação na alta complexidade, não adesão ao tratamento nem uso na Atenção Básica ou rede privada."
+      - rotulo: "Óbito"
+        texto: "Os óbitos observados restringem-se ao ambiente intra-hospitalar."
+      - rotulo: "Camada exploratória"
+        texto: "As comparações estão sujeitas a confusão por indicação e gravidade clínica."
+      - rotulo: "Fim de 2025"
+        texto: "Os meses finais podem apresentar incompletude na origem."
+      - rotulo: "Denominador"
+        texto: "Volumes e proporções referem-se à coorte vinculada, sem base populacional."
+      - rotulo: "Entrada na coorte"
+        texto: "Exige dois registros com 3 meses ou mais de intervalo: quem morre no primeiro evento fica fora, e a letalidade é menor que a das internações isquêmicas em geral."
   - id: Q3
     secao: sus
     grafico: texto
+    rotulo: "Próximos passos"
+    estilo: passos
     titulo: "Próximos passos"
     largura: 4
-    texto: |
-      Ligar a coorte ao SIM, para incluir óbitos fora do hospital, e ao Farmácia Popular e à Atenção Básica, para medir a cobertura real da prevenção secundária. Mapear o elenco do CEAF por UF. Com essas bases, estimar o efeito da continuidade da antiagregação. A ausência de ticagrelor e prasugrel no CEAF motiva investigar, como hipótese, variantes em CYP2C19, CYP3A4 e SLCO1B1.
+    texto:
+      - rotulo: "SIM"
+        texto: "Ligar a coorte ao SIM, para incluir óbitos fora do hospital."
+      - rotulo: "Farmácia Popular e Atenção Básica"
+        texto: "Ligar a essas bases para medir a cobertura real da prevenção secundária."
+      - rotulo: "Elenco do CEAF"
+        texto: "Mapear o elenco do CEAF por UF."
+      - rotulo: "Continuidade"
+        texto: "Com essas bases, estimar o efeito da continuidade da antiagregação."
+      - rotulo: "Hipótese farmacogenética"
+        texto: "A ausência de ticagrelor e prasugrel no CEAF motiva investigar variantes em CYP2C19, CYP3A4 e SLCO1B1."
