@@ -4,6 +4,14 @@ Mudanças relevantes do CardioNexus, da mais recente para a mais antiga. Formato
 
 Cada versão tem uma tag de mesmo nome no repositório. O rodapé do dashboard publicado mostra a versão que está no ar. Os commits de sincronização (`sync: …`) trazem a linha `Lab-Commit:`, que aponta para o commit de origem no repositório de trabalho.
 
+## [1.0.0-rc.3] — 07/12/2026
+
+### Alterado
+- **Dashboard:**
+  - a narrativa e a página "Sobre os dados" ficam só nos links do rodapé, onde já estavam;
+  - a seção "Informações complementares" da rc.2 foi retirada;
+  - o cabeçalho continua sem botões.
+
 ## [1.0.0-rc.2] — 07/12/2026
 
 ### Alterado
@@ -55,6 +63,7 @@ Primeira versão pública. Inclui:
 - marcos estritos de persistência pós-ICP (3, 6 e 12 meses);
 - design system v0.2.
 
+[1.0.0-rc.3]: https://github.com/romulorcruz/CardioNexus/compare/v1.0.0-rc.2...v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/romulorcruz/CardioNexus/compare/v1.0.0-rc.1...v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/romulorcruz/CardioNexus/compare/v0.9.0...v1.0.0-rc.1
 [0.9.0]: https://github.com/romulorcruz/CardioNexus/releases/tag/v0.9.0
