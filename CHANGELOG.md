@@ -4,6 +4,19 @@ Mudanças relevantes do CardioNexus, da mais recente para a mais antiga. Formato
 
 Cada versão tem uma tag de mesmo nome no repositório. O rodapé do dashboard publicado mostra a versão que está no ar. Os commits de sincronização (`sync: …`) trazem a linha `Lab-Commit:`, que aponta para o commit de origem no repositório de trabalho.
 
+## [1.1.0] — 07/12/2026
+
+Mudanças só de visualização no dashboard: números, títulos com achado e método não mudaram.
+
+### Alterado
+- **Menos gráficos de barras:** P0 (internações com e sem angioplastia) em rosca; P0b (jornada das pessoas) em funil; P2 (perfil) em barras 100% com idade, sexo e raça/cor ao mesmo tempo; P3b (deslocamento) em halteres; P4b (letalidade por idade e sexo) em linhas.
+- **P6:** um mapa por região com dado, lado a lado, em destaque. Sexo, faixa etária, raça/cor, tipo de angioplastia e polifarmácia prévia ficam na caixa "Outros fatores", todos visíveis juntos ao abrir.
+- **P5:** só clopidogrel (a comparação com atorvastatina foi arquivada no método v1.2), no mesmo formato do P6.
+- **Supressão:** gráficos de pontos não mostram linhas vazias `n<10`; as categorias suprimidas são citadas numa nota acima do gráfico.
+
+### Corrigido
+- **Validação:** `validar.py` passa a conferir a rosca, o funil e os gráficos da caixa "Outros fatores" contra as tabelas agregadas.
+
 ## [1.0.1] — 07/12/2026
 
 ### Corrigido
