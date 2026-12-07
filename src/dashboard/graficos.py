@@ -19,7 +19,8 @@ DIM_CHAVE = {"faixa_etaria": "Faixa etária", "sexo": "Sexo", "raca_cor": "Raça
 ORDEM_NATURAL = {"Faixa etária": C.ORDEM_FAIXA, "faixa_aih": C.ORDEM_FAIXA, "Região": C.ORDEM_REGIAO,
                  "regiao_res": C.ORDEM_REGIAO, "Medicamentos no CEAF": ["Nenhum", "1", "2–4", "5 ou mais"],
                  "Polifarmácia prévia (CEAF)": ["Nenhum", "1", "2–4", "5 ou mais"],
-                 "grupo": ["10–20 mg", "40 mg", "80 mg"], "subtipo": ["I20–I24", "I25"]}
+                 "grupo": ["10–20 mg", "40 mg", "80 mg"], "subtipo": ["I20–I24", "I25"],
+                 "Horizonte": ["3 meses", "6 meses", "12 meses"]}
 ROT_METRICA = {"valor": "Valor faturado da AIH (mediana, R$)", "diarias": "Permanência (mediana, diárias)",
                "uti": "Internações com UTI (%)", "letalidade": "Letalidade (%)",
                "interestadual": "Internação em outra UF (%)",
@@ -517,5 +518,75 @@ def funil_jornada(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
     return fig
 
 
+def linha_horizonte(df: pd.DataFrame, p: dict, T: dict) -> go.Figure:
+    """Evolução temporal por horizonte (3m -> 6m -> 12m) com linhas por região e Total."""
+    horizontes = ["3 meses", "6 meses", "12 meses"]
+    sub = df[df["metrica"] == p.get("metrica", "persistencia_clop")].copy()
+    sub["valor_1"] = pd.Categorical(sub["valor_1"], categories=horizontes, ordered=True)
+    sub = sub.sort_values("valor_1")
+
+    cores = _cores(T)
+    cores["Total"] = T["brand"]["navy"]
+    cores["Sudeste"] = "#1D4ED8"
+    cores["Sul"] = T["brand"]["teal"]
+    cores["Nordeste"] = "#D97706"
+
+    ordem_series = ["Sudeste", "Sul", "Total", "Nordeste"]
+    fig = go.Figure()
+    suprimidas = []
+
+    for serie in ordem_series:
+        g = sub[sub["valor_2"] == serie]
+        if g.empty or g["suprimido"].all():
+            if not g.empty:
+                suprimidas.append(serie)
+            continue
+        g_ok = g[~g["suprimido"]]
+        is_total = serie == "Total"
+        cor = cores.get(serie, T["brand"]["teal"])
+        textos = [f"{v * 100:.1f}%".replace(".", ",") for v in g_ok["estimativa"]]
+        fig.add_trace(go.Scatter(
+            x=g_ok["valor_1"].astype(str),
+            y=g_ok["estimativa"],
+            mode="lines+markers+text",
+            name=serie,
+            line=dict(color=cor, width=2.5 if is_total else 2.2, dash="dot" if is_total else "solid"),
+            marker=dict(size=8, color=cor),
+            error_y=dict(
+                type="data",
+                symmetric=False,
+                array=(g_ok["ic_sup"] - g_ok["estimativa"]).tolist(),
+                arrayminus=(g_ok["estimativa"] - g_ok["ic_inf"]).tolist(),
+                color=cor,
+                thickness=1.2,
+                width=4,
+            ),
+            text=textos,
+            textposition="top center",
+            textfont=dict(size=11, color=cor),
+            hovertext=[_hover(r) for _, r in g_ok.iterrows()],
+            hovertemplate="%{hovertext}<extra></extra>",
+        ))
+
+    if sub["suprimido"].any():
+        fig.add_trace(go.Scatter(
+            x=[None], y=[None], mode="markers",
+            name="Norte e Centro-Oeste: suprimido (n<10)",
+            marker=dict(size=0, color="rgba(0,0,0,0)"),
+            hovertext=["n<10"],
+            showlegend=True,
+        ))
+
+    fig.update_layout(_base(T, p))
+    fig.update_layout(
+        xaxis=dict(title="", categoryorder="array", categoryarray=horizontes),
+        yaxis=dict(title=dict(text=p.get("eixo", "% com APAC de clopidogrel")),
+                   tickformat=".0%", range=[0, 0.36]),
+        margin=dict(l=16, r=24, t=28, b=48),
+    )
+    return fig
+
+
 TIPOS = {"linha_ano": linha_ano, "pontos_ic": pontos_ic, "barras_h": barras_h,
-         "barras_agrupadas": barras_agrupadas, "mapa_uf": mapa_uf, "funil_jornada": funil_jornada}
+         "barras_agrupadas": barras_agrupadas, "mapa_uf": mapa_uf, "funil_jornada": funil_jornada,
+         "linha_horizonte": linha_horizonte}

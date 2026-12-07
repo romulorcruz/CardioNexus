@@ -199,37 +199,22 @@ paineis:
     filtro_dimensao: [regiao, sexo, faixa_etaria, raca_cor, tipo_icp, polifarmacia_pre]
     largura: 12
     altura: 360
-    nota: "Subcoorte pós-ICP: 1ª internação isquêmica com angioplastia (sp_procrea), alta viva até 08/2025."
+    nota: "Subcoorte pós-ICP: 1ª internação isquêmica com angioplastia (sp_procrea), alta viva até 08/2025. A lacuna em 3 meses é alta tanto entre quem interna no mesmo município (77,1%) quanto fora dele (79,3%), indicando déficit sistêmico de registro no CEAF."
     limitacao: "Mede ausência de registro no CEAF pós-ICP, não interrupção clínica do antiagregante."
 
   - id: P6b
     secao: ato3
     selo: núcleo
-    titulo: "Cascata de persistência de clopidogrel no CEAF aos 3, 6 e 12 meses pós-ICP"
-    pergunta: "Como evolui a proporção com APAC de clopidogrel ao longo do primeiro ano?"
+    titulo: "Persistência de clopidogrel no CEAF em marcos sucessivos (3, 6 e 12 meses pós-ICP)"
+    pergunta: "Como evolui a proporção com APAC de clopidogrel em marcos sucessivos ao longo do primeiro ano?"
     tabela: H8_persistencia.csv
     metrica: persistencia_clop
-    grafico: pontos_ic
+    grafico: linha_horizonte
     eixo: "% com APAC de clopidogrel"
-    cor_por: regiao
-    largura: 6
-    altura: 360
-    nota: "Subcoorte pós-ICP com seguimento mínimo de 3, 6 e 12 meses (principal e sensibilidade)."
-    limitacao: "Norte e Centro-Oeste suprimidos (n < 10) em estratos regionais."
-
-  - id: P6c
-    secao: ato3
-    selo: núcleo
-    titulo: "Lacuna de clopidogrel pós-ICP segundo deslocamento intermunicipal"
-    pergunta: "Quem se interna fora do município tem maior lacuna de clopidogrel no CEAF?"
-    tabela: H8_deslocamento.csv
-    metrica: sem_clop_desloc
-    grafico: pontos_ic
-    eixo: "% sem APAC de clopidogrel"
-    largura: 6
-    altura: 360
-    nota: "Compara internação no mesmo município de residência vs. outro município (principal e sensibilidade)."
-    limitacao: "Município da instituição vem por nome; pode haver divergência de grafia residual."
+    largura: 12
+    altura: 380
+    nota: "Persistência em marcos sucessivos (0–3m, 4–6m e 10–12m) com denominadores aninhados por elegibilidade temporal (3m: 32.208; 6m: 30.540; 12m: 26.277)."
+    limitacao: "Norte e Centro-Oeste suprimidos (n < 10) em estratos regionais. Parte da queda entre 6 e 12 meses pode refletir término programado de DAPT (6 meses) em ICP eletiva, diferentemente da SCA (12 meses)."
 
   - id: Q1
     secao: ato4
@@ -244,7 +229,7 @@ paineis:
       - rotulo: "Serviços e SUS"
         texto: "A distribuição da letalidade por região e idade orienta a revisão da linha de cuidado de urgência e da capacidade regional."
       - rotulo: "Prevenção secundária"
-        texto: "Exige integrar o CEAF à Atenção Básica e ao Farmácia Popular, garantindo continuidade da dupla antiagregação pós-ICP."
+        texto: "Exige integrar o CEAF (clopidogrel Grupo 2) à Atenção Básica e ao Farmácia Popular (AAS e estatinas), garantindo continuidade da dupla antiagregação pós-ICP."
   - id: Q2
     secao: ato4
     grafico: texto
@@ -280,4 +265,4 @@ paineis:
       - rotulo: "Elenco do CEAF"
         texto: "Mapear o elenco do CEAF por UF e avaliar incorporação de alternativas."
       - rotulo: "Hipótese farmacogenética"
-        texto: "A ausência de ticagrelor e prasugrel no CEAF motiva investigar variantes em CYP2C19, CYP3A4 e SLCO1B1."
+        texto: "A ausência de ticagrelor e prasugrel no CEAF motiva investigar variantes em CYP2C19 (CPIC) em estudos futuros."

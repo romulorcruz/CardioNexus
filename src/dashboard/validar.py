@@ -31,7 +31,7 @@ def _valores_tracos(fig) -> list[float]:
             continue
         if t.type == "bar":
             out += list(t.x if t.orientation == "h" else t.y)
-        elif t.type == "scatter" and t.mode in ("markers", "lines+markers"):
+        elif t.type == "scatter" and t.mode in ("markers", "lines+markers", "lines+markers+text"):
             out += list(t.x if isinstance(t.x[0] if len(t.x) else 0, float) and t.error_x and t.error_x.array is not None else t.y)
     return [float(v) for v in out if v is not None and not (isinstance(v, float) and np.isnan(v))]
 

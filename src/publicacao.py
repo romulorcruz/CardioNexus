@@ -2,8 +2,8 @@
 
 Monta em outputs/site/ um site estático e autocontido com:
   index.html      dashboard interativo
-  narrativa.html  narrativa de uma página (outputs/narrativa.md)
-  metodo.html     plano analítico (docs/METODO.md)
+  narrativa.html  narrativa de uma página (outputs/entregas/B_retrato/documento_entrega_B.md)
+  metodo.html     plano analítico (wiki/supporting_info/SI_11_Plano_Analitico_Rota_A.md)
   dados.html      tabelas agregadas pós-supressão para download (dados/*.csv)
 
 Só sai daqui o que passa pelas travas: supressão verificada em todo CSV, dashboard validado contra
@@ -34,8 +34,8 @@ from src.dashboard.validar import main as validar_dashboard
 from src.disclosure.supressao import verificar
 
 SITE = C.OUT / "site"
-SI11 = C.RAIZ / "docs" / "METODO.md"
-NARRATIVA = C.OUT / "narrativa.md"
+SI11 = C.RAIZ / "wiki" / "supporting_info" / "SI_11_Plano_Analitico_Rota_A.md"
+NARRATIVA = C.OUT / "entregas" / "B_retrato" / "documento_entrega_B.md"
 BRANCH = "gh-pages"
 AVISO_PRELIMINAR = ("Resultados preliminares, em validação. "
                     "Dados agregados com supressão de células com n < 10.")
@@ -72,7 +72,7 @@ def checar(modo: str) -> list[str]:
     if modo == "final" and (C.OUT / "achados.yaml").exists():
         erros.append("modo final: outputs/achados.yaml ainda existe; mova as frases validadas para dashboard/paineis.yaml")
     if not NARRATIVA.exists():
-        erros.append("outputs/narrativa.md não encontrado")
+        erros.append("outputs/entregas/B_retrato/documento_entrega_B.md não encontrado")
     return erros
 
 

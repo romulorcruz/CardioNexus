@@ -87,7 +87,7 @@ Natureza: **descritiva**. Nenhuma estimativa é interpretada como efeito causal.
 | H9.d | APAC de clopidogrel / de atorvastatina na janela de marco | paciente | subcoorte pós-alta | proporção (Wilson) |
 | H8.a | **Sem** APAC de clopidogrel na janela após angioplastia | paciente | subcoorte pós-ICP | proporção (Wilson); sensibilidade: excluindo usuários prevalentes |
 | H8.b | Idem, estratificado por **polifarmácia prévia no CEAF** (nº de `proc_id` distintos na `sia_am` em meses anteriores ao mês da admissão-índice: `Nenhum`, `1`, `2–4`, `5 ou mais`) | paciente | subcoorte pós-ICP | proporção (Wilson). Medida antes da internação para evitar circularidade com o próprio clopidogrel pós-alta |
-| H8.c | **Cascata de persistência de clopidogrel no CEAF** aos 3, 6 e 12 meses após alta de ICP (elegibilidade por data de alta: principal 3m ≤ 31/08/2025, 6m ≤ 31/05/2025, 12m ≤ 30/11/2024; sens. 3m ≤ 31/05/2025, 6m ≤ 28/02/2025, 12m ≤ 31/08/2024) | paciente | subcoorte pós-ICP elegível ao marco | proporção (Wilson) |
+| H8.c | **Persistência em marcos sucessivos (3, 6 e 12 meses)** de clopidogrel no CEAF após alta de ICP: 3m = ≥ 1 APAC em `[m_alta, m_alta+3]`; 6m = 3m **e** ≥ 1 APAC em `[m_alta+4, m_alta+6]`; 12m = 6m **e** ≥ 1 APAC em `[m_alta+10, m_alta+12]` (denominadores aninhados por elegibilidade temporal: principal 3m ≤ 31/08/2025, 6m ≤ 31/05/2025, 12m ≤ 30/11/2024; sens. 3m ≤ 31/05/2025, 6m ≤ 28/02/2025, 12m ≤ 31/08/2024) | paciente | subcoorte pós-ICP elegível ao marco | proporção (Wilson) |
 | H8.d | Lacuna de clopidogrel em 3 meses pós-ICP estratificada por **deslocamento intermunicipal** (`Mesmo município` vs. `Outro município`) | paciente | subcoorte pós-ICP | proporção (Wilson) |
 | X.a | *(Arquivado)* Reinternação isquêmica **aguda** após a janela, `(1,1)` vs `(1,0)` | — | — | arquivado na v1.2 |
 | X.b | *(Arquivado)* Idem por dose máxima de atorvastatina na janela | — | — | arquivado na v1.2 |
@@ -153,7 +153,7 @@ Colunas: `painel, metrica, estrato_1, valor_1, estrato_2, valor_2, numerador, de
 | H9.d | `H9_apac.csv` | P5 | feito |
 | H8.a, H8.b | `H8_icp.csv` (`sem_clop`, `sem_clop_novos`, `*_sens`) | P6 | feito |
 | H8.c | `H8_persistencia.csv` | P6b | feito |
-| H8.d | `H8_deslocamento.csv` | P6c | feito |
+| H8.d | `H8_deslocamento.csv` | nota em P6 / texto | feito |
 | X.a, X.b | — | — | arquivado na v1.2 (não exigido) |
 
 Fora deste plano (não executado nem planejado nesta versão): associação lacuna × reinternação no `H8`, `H7` (pravastatina), `H10`, `Target Trial`, `RERI`, `LightGBM/SHAP`, `SIM`, `CNES`.

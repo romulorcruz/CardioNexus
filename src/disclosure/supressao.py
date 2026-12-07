@@ -1,4 +1,4 @@
-"""Camada 3 — Proteção de divulgação (METODO §6).
+"""Camada 3 — Proteção de divulgação (SI_11 §6).
 
 Primária: suprime estimativa quando denominador < N, numerador < N ou (denominador − numerador) < N
 (proporções); eventos < N (taxas); n < N (medianas); contagem < N (contagens).
@@ -31,7 +31,7 @@ def _complementar(df: pd.DataFrame) -> None:
     ela poderia ser recuperada subtraindo as demais do Total; suprime a menor restante.
     Vale para tipos aditivos (contagem, proporção, taxa). Tabelas cruzadas são varridas nas
     duas direções até estabilizar."""
-    adit = df["tipo"].isin(["contagem", "proporcao", "taxa"]) & (df["estrato_1"] != "Total")
+    adit = df["tipo"].isin(["contagem", "proporcao", "taxa"]) & (df["estrato_1"].astype(str).str.lower() != "total")
     chaves = [["painel", "metrica", "estrato_1", "estrato_2", "valor_2"],
               ["painel", "metrica", "estrato_1", "estrato_2", "valor_1"]]
     mudou = True
