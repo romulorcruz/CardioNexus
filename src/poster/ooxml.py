@@ -81,5 +81,31 @@ def nova_caixa(slide, molde, nome: str, geo: tuple, paragrafos: list[dict], anco
     return el
 
 
+def ligar(slide, el, links: dict[str, str]) -> int:
+    """Torna clicável cada trecho de `el` cujo texto contém uma chave de `links` (texto -> URL).
+    O texto e a formatação não mudam; devolve quantos trechos ganharam link."""
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+
+    n = 0
+    for r in el.iter(qn("a:r")):
+        texto = r.findtext(qn("a:t")) or ""
+        url = next((u for chave, u in links.items() if chave in texto), None)
+        if not url:
+            continue
+        rpr = r.find(qn("a:rPr"))
+        rpr.set("u", "none")
+        h = etree.Element(qn("a:hlinkClick"))
+        h.set(qn("r:id"), slide.part.relate_to(url, RT.HYPERLINK, is_external=True))
+        # hlinkClr="tx": o link mantém a cor do texto em vez da cor de hiperlink do tema
+        ext_h = etree.SubElement(etree.SubElement(h, qn("a:extLst")), qn("a:ext"))
+        ext_h.set("uri", "{A12FA001-AC4F-418D-AE19-62706E023703}")
+        etree.SubElement(ext_h, "{http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor}hlinkClr",
+                         nsmap={"ahyp": "http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor"}).set("val", "tx")
+        ext = rpr.find(qn("a:extLst"))  # hlinkClick vem antes de extLst no esquema
+        ext.addprevious(h) if ext is not None else rpr.append(h)
+        n += 1
+    return n
+
+
 def remover(el) -> None:
     el.getparent().remove(el)

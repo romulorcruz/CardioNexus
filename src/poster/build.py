@@ -23,7 +23,7 @@ if __package__ in (None, ""):  # execução direta: python -I src/poster/<mod>.p
 from src import config as C
 from src.poster import bib, dados, graficos
 from src.poster import layout as L
-from src.poster.ooxml import escrever, nova_caixa, posicionar, remover
+from src.poster.ooxml import escrever, ligar, nova_caixa, posicionar, remover
 from src.poster.texto import Redator, trechos
 
 NOME = "CardioNexus_poster_A0"
@@ -175,6 +175,9 @@ def montar(saida: Path) -> dict:
     lista = r.lista_referencias() + (extra if isinstance(extra, list) else [extra])  # um endereço por linha
     posicionar(caixa["referencias"], **L.REFERENCIAS)
     escrever(caixa["referencias"], [_par(s, L.PT["referencia"], depois=1) for s in lista])
+    links = cont["referencias"].get("links", {})
+    if links and ligar(slide, caixa["referencias"], links) != len(links):
+        raise ValueError("referencias.links: endereço sem trecho correspondente no pôster")
     anota("8 Referências", *lista)
 
     saida.parent.mkdir(parents=True, exist_ok=True)

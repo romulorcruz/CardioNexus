@@ -109,6 +109,10 @@
     "extra": [
       "**Dashboard: romulorcruz.github.io/CardioNexus**",
       "**Código: github.com/romulorcruz/CardioNexus**"
-    ]
+    ],
+    "links": {
+      "romulorcruz.github.io/CardioNexus": "https://romulorcruz.github.io/CardioNexus/",
+      "github.com/romulorcruz/CardioNexus": "https://github.com/romulorcruz/CardioNexus#readme"
+    }
   }
 }

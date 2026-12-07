@@ -98,12 +98,12 @@ padding:44px 0 24px;border-bottom:1px solid var(--filete)}}
 
 /* Faixa escura marinho de ancoragem para os 4 Sinais Vitais (KPIs em trilha) */
 .kpis-band{{background:var(--navy);color:#fff;padding:30px 0 32px;border-bottom:3px solid var(--crimson)}}
-.kpis{{display:grid;grid-template-columns:repeat(5,1fr);gap:22px}}
-.kpi{{position:relative;padding-left:16px;border-left:2px solid rgba(255,255,255,.22)}}
-.kpi::before{{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--navy);border:2.5px solid #fff}}
+.kpis{{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}}
+.kpi{{position:relative;padding-left:16px;border-left:2px solid rgba(255,255,255,.22);container-type:inline-size}}
+.kpi::before{{content:"";position:absolute;left:-8px;top:3px;box-sizing:border-box;width:14px;height:14px;border-radius:50%;background:var(--navy);border:2.5px solid #fff}}
 .kpi.alert{{border-left-color:var(--crimson)}}
 .kpi.alert::before{{background:var(--crimson);border-color:var(--crimson)}}
-.kpi .v{{font-family:{f_title};font-size:{sz['kpi']}px;font-weight:700;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}}
+.kpi .v{{font-family:{f_title};font-size:min({sz['kpi']}px,21.5cqi);white-space:nowrap;font-weight:700;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#fff}}
 .kpi.alert .v{{color:#FF6B8B}}
 .kpi .l{{font-size:{sz['small']}px;color:#D5E3EF;margin-top:4px}}
 .kpi .c{{font-family:{f_mono};font-size:{sz['mono_note']}px;color:#9AB0C4;margin-top:3px;font-variant-numeric:tabular-nums;min-height:16px}}
