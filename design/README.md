@@ -8,7 +8,7 @@ Sistema visual das figuras do **resumo (Entrega A)**, do **dashboard (Entrega B)
 |---|---|
 | **Versão** | `0.2.0` (ver `tokens.json → _meta`) |
 | **Status** | v0.2 ativa no dashboard (`src/dashboard/build.py`, `graficos.py`) e no pôster (`poster/README.md`) |
-| **Autoria** | Romulo Cruz |
+| **Autoria** | Equipe CardioNexus |
 
 Toda figura usa **somente dados agregados com supressão `n < 10`** (primária e complementar). Inspiração estética apenas: não usar logo, nome ou identidade visual de terceiros.
 

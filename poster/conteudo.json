@@ -7,7 +7,7 @@
       "[@chave]": "citação de poster/referencias.bib; vira [n] pela ordem da primeira citação. Várias: [@a; @b]",
       "**texto**": "trecho em negrito"
     },
-    "regras": "Terminologia do AGENTS.md §5 ('volume/proporção na coorte', nunca incidência; 'valor faturado da AIH (tabela SUS; mediana e IQR)'). Linguagem do leitor (dashboard/PLANO_UX_METODO_IMPLICITO.md): 'pessoas', 'letalidade no hospital', sem nomes de arquivo ou coluna. Posição e estilo ficam em src/poster/layout.py.",
+    "regras": "Terminologia do método ('volume/proporção na coorte', nunca incidência; 'valor faturado da AIH (tabela SUS; mediana e IQR)'). Linguagem do leitor: 'pessoas', 'letalidade no hospital', sem nomes de arquivo ou coluna. Posição e estilo ficam em src/poster/layout.py.",
     "resultados.elementos": "lista na ordem de leitura; tipos: subtitulo, destaque, grafico (figura de figuras.json), texto (tamanho: corpo | corpo_curto), nota. `caixa_template: true` reaproveita a caixa original de Resultados."
   },
 
@@ -15,13 +15,18 @@
     "rotulo": "STUDY-A-THON 2026  ·  TIME 12",
     "titulo": "Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)",
     "subtitulo": "Desigualdade regional no registro de clopidogrel após angioplastia coronariana",
-    "autores": "Equipe CardioNexus",
-    "afiliacao": "Coorte Nexus Cardiometabólico · SIH/SUS × SIA/SUS · Study-a-thon RWE Brasil 2026"
+    "autores": "Rômulo Emanuel Rabelo Cruz¹, Letícia Emanuelle Rabelo Cruz², Vitória Marinho Moreira³",
+    "afiliacao": [
+      "¹Ilum Escola de Ciência, Centro Nacional de Pesquisa em Energia e Materiais (CNPEM), Campinas, SP, Brasil",
+      "²Escola de Medicina, Universidade Tiradentes (UNIT), Aracaju, SE, Brasil",
+      "³Centro Universitário São Camilo, São Paulo, SP, Brasil"
+    ]
   },
 
   "mensagem_principal": {
     "rotulo": "Mensagem principal",
-    "texto": "Quase metade das internações inclui angioplastia, mas {sem_total} das pessoas saem dela sem registro de clopidogrel no CEAF em 3 meses, de {sem_sudeste} no Sudeste a {sem_nordeste} no Nordeste."
+    "texto": "Quase metade das internações inclui angioplastia, mas {sem_total} das pessoas saem dela sem registro de clopidogrel no CEAF em 3 meses, de {sem_sudeste} no Sudeste a {sem_nordeste} no Nordeste.",
+    "ressalva": "**Sem registro não é sem tratamento:** o CEAF não capta Atenção Básica, Farmácia Popular nem rede privada, e óbitos após a alta não aparecem (sem SIM)."
   },
 
   "contexto": [
@@ -95,12 +100,12 @@
 
   "discussao": [
     "**Registro não é uso:** a APAC não capta Atenção Básica, Farmácia Popular nem rede privada, então a proporção sem registro é um limite superior da falta de tratamento.",
-    "O gradiente regional pode refletir o elenco estadual do CEAF. Parte da queda aos 12 meses é o fim previsto da terapia dupla após ICP eletiva [@levine2016dapt]. Só há óbitos no hospital (sem SIM). Estudo descritivo, sem leitura causal."
+    "O gradiente regional pode refletir o elenco estadual do CEAF. Parte da queda aos 12 meses é o fim previsto da terapia dupla após ICP eletiva [@levine2016dapt]. Sem SIM, quem morre após a alta conta como sem registro. Estudo descritivo, sem leitura causal."
   ],
 
   "conclusao": "**A maioria sai da ICP sem clopidogrel registrado no CEAF, que sozinho não monitora a prevenção secundária. Um indicador de continuidade precisa integrar CEAF, Atenção Básica e Farmácia Popular.**",
 
   "referencias": {
-    "extra": "**Código e tabelas: github.com/romulorcruz/CardioNexus**"
+    "extra": "**Código e dashboard: github.com/romulorcruz/CardioNexus**"
   }
 }

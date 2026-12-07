@@ -62,16 +62,18 @@ def montar(saida: Path) -> dict:
     escrever(caixa["rotulo"], [{"trechos": [(r(cab["rotulo"]), {"sz": L.PT["rotulo"], "b": True, "clr": "accent2", "spc": 300})]}])
     escrever(caixa["titulo"], [_par(r(cab["titulo"]), L.PT["titulo"], negrito=True, clr="bg1", depois=8),
                                _par(r(cab["subtitulo"]), L.PT["subtitulo_poster"], clr="bg2")])
-    escrever(caixa["autores"], [_par(r(cab["autores"]), L.PT["autores"], clr="bg1", depois=4),
-                                _par(r(cab["afiliacao"]), L.PT["afiliacao"], clr="bg2")])
-    anota("Cabeçalho", cab["rotulo"], cab["titulo"], cab["subtitulo"], cab["autores"], cab["afiliacao"])
+    afil = cab["afiliacao"] if isinstance(cab["afiliacao"], list) else [cab["afiliacao"]]  # uma instituição por linha
+    escrever(caixa["autores"], [_par(r(cab["autores"]), L.PT["autores"], clr="bg1", depois=4)]
+             + [_par(r(a), L.PT["afiliacao"], clr="bg2") for a in afil])
+    anota("Cabeçalho", cab["rotulo"], cab["titulo"], cab["subtitulo"], cab["autores"], *afil)
 
     # mensagem principal
     msg = cont["mensagem_principal"]
     t = r(msg["texto"])
     escrever(caixa["mensagem"], [_par(msg["rotulo"], L.PT["msg_rotulo"], "accent2", 6, negrito=True),
-                                 _par(t, L.PT["msg"], negrito=True)])
-    anota("Mensagem principal", t)
+                                 _par(t, L.PT["msg"], negrito=True, depois=6)]
+                       + ([_par(r(msg["ressalva"]), L.PT["msg_ressalva"], "dk2")] if msg.get("ressalva") else []))
+    anota("Mensagem principal", t, *([r(msg["ressalva"])] if msg.get("ressalva") else []))
 
     # 1-3
     textos = [r(s) for s in cont["contexto"]]

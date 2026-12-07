@@ -110,7 +110,7 @@ a{{color:{sf['selo_nucleo_fg']}}} footer{{text-align:center;font-family:{f_mono}
 {f"<div class='aviso-topo'>{html.escape(aviso)}</div>" if aviso else ''}
 <header><div class="w"><b>CardioNexus</b>{nav}</div></header>
 <main>{corpo}</main>
-<footer>CardioNexus · Romulo Cruz · Study-a-thon RWE Brasil 2026 · Apenas dados agregados, células com n &lt; 10 suprimidas.<br>Versão {C.VERSAO} · gerado em {datetime.now():%d/%m/%Y %H:%M}</footer>
+<footer>Equipe CardioNexus (Time 12): Rômulo Emanuel Rabelo Cruz, Letícia Emanuelle Rabelo Cruz e Vitória Marinho Moreira · Study-a-thon RWE Brasil 2026 · Apenas dados agregados, células com n &lt; 10 suprimidas.<br>Versão {C.VERSAO} · gerado em {datetime.now():%d/%m/%Y %H:%M}</footer>
 </body></html>"""
 
 
@@ -125,7 +125,7 @@ def _md(texto: str) -> str:
 
 def _narrativa() -> str:
     return """<h1>Doença Isquêmica do Coração no SUS: Carga Hospitalar e Desigualdades Assistenciais (2022–2025)</h1>
-<p><em>Romulo Cruz · 07/12/2026</em></p>
+<p><em>Rômulo Emanuel Rabelo Cruz, Letícia Emanuelle Rabelo Cruz e Vitória Marinho Moreira (Equipe CardioNexus, Time 12) · 07/12/2026</em></p>
 
 <h2>Pergunta e método</h2>
 <p>O Sistema de Informações Hospitalares (SIH/SUS) e o Sistema de Informações Ambulatoriais (SIA/SUS), analisados isoladamente, não mostram o percurso do paciente após a alta. Como se distribuem carga hospitalar, letalidade e acesso pós-alta entre adultos com doença isquêmica do coração (CID-10: I20–I25) no Sistema Único de Saúde (SUS) entre 2022 e 2025?</p>
@@ -174,7 +174,7 @@ def _narrativa() -> str:
 
 def _metodo() -> str:
     return """<h1>Nota Metodológica</h1>
-<p><em>Romulo Cruz · Estudo descritivo em dados de mundo real (SUS, 2022–2025)</em></p>
+<p><em>Rômulo Emanuel Rabelo Cruz, Letícia Emanuelle Rabelo Cruz e Vitória Marinho Moreira (Equipe CardioNexus, Time 12) · Estudo descritivo em dados de mundo real (SUS, 2022–2025)</em></p>
 
 <h2>1. Pergunta de pesquisa (PICOT)</h2>
 <p>Entre adultos do SUS que sobreviveram à alta depois de uma angioplastia coronariana, a ausência de APAC de clopidogrel no CEAF nos 3 meses seguintes difere entre regiões de residência e entre grupos de raça/cor, sexo, idade e tipo de angioplastia?</p>
@@ -245,9 +245,12 @@ def montar(modo: str = "preliminar") -> Path:
     (SITE / "narrativa.html").write_text(_pagina("Narrativa", _narrativa(), aviso, noindex), encoding="utf-8")
     (SITE / "metodo.html").write_text(_pagina("Método", _metodo(), aviso, noindex), encoding="utf-8")
     (SITE / ".nojekyll").write_text("", encoding="utf-8")
-    poster_src = C.OUT / "poster"
-    if poster_src.exists():
-        shutil.copytree(poster_src, SITE / "poster", dirs_exist_ok=True)
+    # Só o PDF do pôster vai ao site: o PPTX traz o template e os logos do evento (editável), e
+    # poster_fatos.json / poster_texto.md são intermediários do build.
+    poster_pdf = C.OUT / "poster" / "CardioNexus_poster_A0.pdf"
+    if poster_pdf.exists():
+        (SITE / "poster").mkdir()
+        shutil.copy2(poster_pdf, SITE / "poster" / poster_pdf.name)
     if noindex:
         (SITE / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     return SITE

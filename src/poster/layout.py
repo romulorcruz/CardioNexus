@@ -17,7 +17,7 @@ CORES = {
 # Tamanhos (pt). O template pede corpo >= 24 pt.
 PT = {
     "rotulo": 28, "titulo": 54, "subtitulo_poster": 34, "autores": 34, "afiliacao": 26,
-    "msg_rotulo": 30, "msg": 38,
+    "msg_rotulo": 30, "msg": 38, "msg_ressalva": 26,
     "corpo": 28, "picot": 24, "discussao": 26,
     "subtitulo": 26, "destaque": 88, "destaque_rotulo": 24, "destaque_detalhe": 22,
     "kpi": 48, "kpi_rotulo": 24, "retrato": 24, "nota": 20, "corpo_curto": 24,

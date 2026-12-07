@@ -10,7 +10,7 @@ Pôster científico no template oficial do Study-a-thon 2026 (A0 retrato, 84,1 �
 | `conteudo.json` | Todos os textos do pôster, por seção, com `{fato}` no lugar de números, `[@chave]` para citar e `**negrito**`. Os Resultados são uma lista ordenada de elementos (subtítulo, destaque, gráfico, texto, nota); o Retrato tem KPIs, o bloco de valor faturado da AIH, o gráfico de volume e texto | Mudar redação ou a ordem dos Resultados |
 | `fatos.json` | Cada número citado no texto: tabela de `outputs/agregados`, filtro da linha e formato | Citar um número novo |
 | `figuras.json` | Os 5 gráficos nativos (letalidade padronizada por região, lacuna por região, por perfil, persistência e volume anual): tabela, categorias, cores e escala | Mudar um gráfico |
-| `referencias.bib` | BibTeX das referências da Entrega A (DOIs conferidos em `wiki/sources/`) | Acrescentar referência |
+| `referencias.bib` | BibTeX das referências da Entrega A (DOIs conferidos) | Acrescentar referência |
 
 Geometria (posição de cada elemento, pelo `id` usado em `conteudo.json`) e tamanhos de fonte ficam em [`src/poster/layout.py`](../src/poster/layout.py).
 
