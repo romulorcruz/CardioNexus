@@ -4,11 +4,46 @@
 
 Projeto apresentado na 1ª edição do Study-a-thon RWE Brasil (2026, tema saúde cardiovascular). Este repositório contém o pipeline reprodutível, o dashboard e o design system. **Não contém dados**: a base Nexus Cardiometabólico é de acesso restrito aos inscritos no evento.
 
-- **Dashboard:** https://romulorcruz.github.io/CardioNexus/ (com narrativa, nota metodológica e pôster em PDF)
+## [Abrir o dashboard →](https://romulorcruz.github.io/CardioNexus/)
+
+[![Dashboard](https://img.shields.io/badge/dashboard-abrir_no_navegador-CF1F4A?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/)
+[![Narrativa](https://img.shields.io/badge/narrativa-1_p%C3%A1gina-0C2D52?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/narrativa.html)
+[![Sobre os dados](https://img.shields.io/badge/sobre_os_dados-m%C3%A9todo-00959F?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/metodo.html)
+[![Pôster](https://img.shields.io/badge/p%C3%B4ster-PDF_A0-4F6275?style=for-the-badge)](https://romulorcruz.github.io/CardioNexus/poster/CardioNexus_poster_A0.pdf)
+
+O dashboard é uma página só, aberta em qualquer navegador e no celular, sem instalar nada. Veja abaixo [como usar o dashboard](#como-usar-o-dashboard).
+
 - **Plano analítico:** [`docs/METODO.md`](docs/METODO.md)
 - **Versões:** o que mudou em cada versão está no [`CHANGELOG.md`](CHANGELOG.md); cada versão tem uma tag (`v0.9.0`, `v1.0.0-rc.1`, …). O rodapé do dashboard mostra a versão que está no ar.
 
 ---
+
+## Como usar o dashboard
+
+O [dashboard](https://romulorcruz.github.io/CardioNexus/) se lê de cima para baixo, como uma jornada em quatro atos: da internação ao registro de clopidogrel 12 meses depois da alta.
+
+| Onde | O que tem | Como usar |
+|---|---|---|
+| **Topo** | Título, pergunta do estudo e a linha de internações por ano | O trecho tracejado de 2025 marca meses ainda incompletos |
+| **Faixa azul de números** | Pessoas na coorte, internações, letalidade no hospital, valor faturado da AIH e % com angioplastia | Passe o mouse (ou toque) em cada número para ver a definição e o IC 95% |
+| **Quatro sinais da jornada** | Os quatro achados principais, na ordem da jornada | "Ver no painel" leva ao gráfico que sustenta cada achado |
+| **Barra dos atos** (fica fixa ao rolar) | Ato 1 · Funil da jornada · Ato 2 · Hospital e território · Ato 3 · Paradoxo pós-alta · Ato 4 · Impacto para o SUS e limitações | Clique para pular direto para um ato |
+| **Cartões de gráfico** (P0 a P6b) | O título é o achado em uma frase; logo abaixo vem a pergunta que o gráfico responde | Passe o mouse sobre pontos, linhas e áreas para ver o valor, o IC 95% e o n de cada grupo |
+| **Botões acima do gráfico** (P1b, P2b, P3) | Trocam a medida ou o corte mostrado (por exemplo, letalidade ou valor faturado no mapa do P3) | Clique; o botão escuro é a vista atual |
+| **Caixa "Outros fatores"** (P5, P6) | Os demais cortes (sexo, faixa etária, raça/cor, tipo de angioplastia, polifarmácia prévia), todos lado a lado e na mesma escala | Clique em **+** para abrir e em **−** para fechar; a região continua em destaque acima |
+| **Chave abaixo de cada gráfico** | O que cada marca significa: ponto, traço do intervalo de confiança, total, "n<10" | — |
+| **Botão "Como ler este gráfico"** | Gaveta lateral com quem está incluído, a ressalva que muda a leitura e a **tabela completa** de números do gráfico | Esc fecha a gaveta |
+| **Ato 4** | Implicações para pacientes, serviços e SUS; o que estes dados não mostram; próximos passos | — |
+| **Rodapé** | Links para a [narrativa](https://romulorcruz.github.io/CardioNexus/narrativa.html), a página [Sobre os dados](https://romulorcruz.github.io/CardioNexus/metodo.html) e o [pôster em PDF](https://romulorcruz.github.io/CardioNexus/poster/CardioNexus_poster_A0.pdf); versão que está no ar | — |
+
+A página **Sobre os dados** reúne o PICOT, a montagem da coorte, os códigos SIGTAP/APAC, a análise estatística e as sensibilidades, a proteção de dados, as limitações e as referências. O plano analítico completo está em [`docs/METODO.md`](docs/METODO.md).
+
+**Quatro regras de leitura que valem para todo o painel:**
+
+- **"n<10"** = grupo com menos de 10 pessoas; não é mostrado, para proteger a privacidade. Regiões ou categorias suprimidas aparecem citadas numa nota, não como gráfico vazio.
+- **Sem registro no CEAF não é sem tratamento:** o CEAF não capta Atenção Básica, Farmácia Popular nem farmácia privada.
+- **Volume e proporção na coorte, nunca incidência:** a Nexus não representa a população brasileira.
+- **Letalidade é só no hospital:** a base não está ligada ao SIM, então mortes depois da alta não aparecem.
 
 ## Autores
 
